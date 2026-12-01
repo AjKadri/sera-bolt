@@ -136,8 +136,15 @@ guarded call costs about **183,000 gas** more than the same call unguarded
 ([Gas](#gas)).
 
 The signer signs `pqDigest(signer, selector, argsHash, value, nonce, deadline)`.
-Two rules for integrators: take `signer` from contract state or `msg.sender`,
-never from a free argument; and put every argument that matters into `argsHash`.
+Three rules for integrators, which the library cannot enforce:
+
+- Take `signer` from contract state or `msg.sender`, never from a free argument.
+- Put every argument that matters into `argsHash`.
+- `msg.sender` is not signed: if the function pays or credits the caller, put the
+  intended address into `argsHash`.
+
+A signature stays usable until its deadline or until its nonce is used, so keep
+deadlines short.
 
 ## What it handles
 
@@ -190,7 +197,7 @@ Needs Node.js 20+ and Foundry.
 ```sh
 git submodule update --init
 npm install
-forge test                  # 43 tests
+forge test                  # 50 tests
 npm run test:without-guard  # the same attacks with the guard removed must fail
 ```
 
@@ -205,6 +212,7 @@ two precompiles are stood in by mocks, because Foundry's EVM does not have them
 | [AttackMatrix](test/AttackMatrix.t.sol) | each attack refused; each fails with the `onlyPQ` line removed |
 | [QDayVault](test/QDayVault.t.sol) | a stolen ECDSA key drains the ECDSA vault, not the guarded one |
 | [Pitfalls](test/Pitfalls.t.sol) | hand-written guards with one mistake each, and the attack that gets through |
+| [AuditFindings](test/AuditFindings.t.sol) | the integrator traps raised by the AI audit |
 | [Kit](test/Kit.t.sol) | the mocks answer like the testnet precompiles |
 
 `npm run a2` repeats the testnet run with the accounts in `.env`.

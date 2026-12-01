@@ -11,12 +11,19 @@ import {PQPrecompiles} from "./PQPrecompiles.sol";
 /// selector, `argsHash`, the QOR sent with the call, the signer's nonce and a
 /// deadline. Anyone may submit it; `msg.sender` is not part of the check.
 ///
-/// Integrator rules:
+/// Integrator rules. The library cannot enforce them:
 ///  - `signer` must come from the contract's own state (an owner, a guardian),
-///    or be `msg.sender`. A signer taken from calldata lets anyone sign for
-///    themselves.
+///    or be `msg.sender`. If it comes from calldata, anyone names themselves as
+///    signer and authorises the call with their own key.
 ///  - `argsHash` must cover every argument that changes what the function does:
 ///    `keccak256(abi.encode(arg1, arg2, ...))`.
+///  - `msg.sender` is not signed. A pending call can be submitted by anyone who
+///    sees it, so a function that pays or credits `msg.sender` must put the
+///    intended address into `argsHash`.
+///
+/// Nonces are sequential per signer and are never cleared: clearing one would make
+/// old signatures valid again. A signature stays usable until its deadline or
+/// until that nonce is used, so keep deadlines short. Rotating the key cancels it.
 abstract contract OnlyPQ {
     bytes32 public constant PQ_DOMAIN = keccak256("SeraBolt:OnlyPQ:v1");
 

@@ -3,68 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09090a">
+<meta name="description" content="Sera Bolt: a drop-in post-quantum guard for QoreChain contracts. Run the attacks yourself on testnet.">
 <title>Sera Bolt attack matrix</title>
 <style>
-  :root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1b1a17;--muted:#6b675e;--line:#e2ded4;--card:#fff;--good:#146c43;--bad:#b3261e;--accent:#1f4e8c}
-  @media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#ecebe6;--muted:#a19d93;--line:#2d2d31;--card:#1c1c1f;--good:#6fcf97;--bad:#ff8a80;--accent:#8ab4f8}}
+  :root{--bg:#09090a;--card:#121214;--card2:#0d0d0f;--line:#26262b;--fg:#f4f2ee;--muted:#a09c94;--amber:#ffb224;--green:#4ade80;--red:#ff6159}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
-  main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
-  h1{font-size:2rem;margin:0 0 4px} h2{font-size:1.15rem;margin:36px 0 8px}
-  p{margin:8px 0} .muted{color:var(--muted);font-size:.92rem} a{color:var(--accent)}
-  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:7px 14px;cursor:pointer}
-  button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
-  button:disabled{opacity:.5;cursor:default}
-  .row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
-  .head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-  .title{font-weight:600;flex:1 1 260px}
-  .out{font-size:.9rem;margin-top:6px;overflow-wrap:anywhere}
-  .refused{color:var(--good);font-weight:600} .drained{color:var(--bad);font-weight:600}
-  code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.85em}
-  summary{cursor:pointer;font-weight:600}
-  .row pre{max-height:340px;overflow:auto;background:var(--bg)}
-  .row li{overflow-wrap:anywhere}
-  .add{color:var(--good)} .del{color:var(--bad)}
-  pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+  html{scroll-behavior:auto;scroll-padding-top:12px}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:920px;margin:0 auto;padding:0 16px;min-width:0}
+  a{color:var(--amber);text-underline-offset:2px}
+  p{margin:10px 0}.muted{color:var(--muted);font-size:.93rem}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  code{font-size:.9em}
+  nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.02em;font-size:1.1rem}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.75rem;color:var(--muted);white-space:nowrap}
+  header{background:radial-gradient(60% 55% at 50% 0%,rgba(255,178,36,.17),transparent 70%);border-bottom:1px solid var(--line)}
+  .hero{text-align:center;padding:28px 0 36px}
+  h1{font-size:clamp(2rem,7.6vw,3.9rem);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin:0 auto 16px;max-width:17ch;text-wrap:balance}
+  h1 em{font-style:normal;color:var(--amber)}
+  .sub{color:var(--muted);max-width:54ch;margin:0 auto 22px;font-size:1.05rem}
+  .code{text-align:left;max-width:640px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden}
+  .code .bar{padding:8px 14px;border-bottom:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+  .code pre{margin:0;padding:14px;font-size:clamp(.68rem,2.7vw,.84rem);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+  .code b{color:var(--amber);font-weight:700}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+  button{font:inherit;font-size:.93rem;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:9px 18px;cursor:pointer;min-height:42px}
+  button.primary{background:var(--amber);border-color:var(--amber);color:#17110a}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  button:disabled{opacity:.45;cursor:default}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+  .stat{padding:18px 10px;text-align:center;border-left:1px solid var(--line)}
+  .stat:first-child{border-left:0}
+  .stat strong{display:block;font-size:clamp(1.5rem,5vw,2.2rem);letter-spacing:-.03em;line-height:1.1}
+  .stat span{display:block;color:var(--muted);font-size:.8rem;line-height:1.35;margin-top:4px}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  .eyebrow{color:var(--amber);font:600 .74rem/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;border-left:2px solid var(--amber);padding-left:8px;margin:0 0 12px}
+  h2{font-size:clamp(1.5rem,5.4vw,2.2rem);letter-spacing:-.025em;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+  h3{font-size:1.02rem;margin:0 0 4px;letter-spacing:-.01em}
+  .row,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;min-width:0}
+  .head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .title{font-weight:600;flex:1 1 240px;min-width:0}
+  .out{font-size:.9rem;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+  .refused{color:var(--green);font-weight:700}.drained{color:var(--red);font-weight:700}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 6px}
+  #score{color:var(--green);font-weight:800;font-size:1.05rem}
+  .note{border-left:2px solid var(--line);padding-left:12px}
+  ul.txs,#recorded{padding-left:18px;margin:10px 0;font-size:.9rem}
+  ul.txs li,#recorded li{margin:4px 0;overflow-wrap:anywhere}
+  summary{cursor:pointer;font-weight:600;padding:6px 0}
+  .plus{color:var(--green)}.minus{color:var(--red)}
+  .diff{margin:8px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--card2);max-height:360px;overflow:auto;font-size:.76rem;line-height:1.6;padding:8px 0}
+  .diff span{display:block;white-space:pre;padding:0 12px;min-width:max-content}
+  .diff .add{background:rgba(74,222,128,.11);color:#a7f0c0}.diff .del{background:rgba(255,97,89,.11);color:#ffb0ab}
+  .diff .hunk{color:var(--amber)}.diff .file,.diff .ctx{color:var(--muted)}
+  footer{padding:28px 0 56px}
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+    .cta button,.actions button{flex:1 1 100%}
+    .head button{flex:1 1 40%}
+    .hero{padding:16px 0 28px}
+    section{padding:32px 0}
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Sera Bolt</h1>
-  <p><strong>Using post-quantum signatures isn't the same as being safe. Sera Bolt makes the safe way the default.</strong></p>
-  <p class="muted">QoreChain testnet. No wallet needed: this server plays the attacker and pays the gas. Synthetic funds only.</p>
-  <p id="notice" class="muted"></p>
-
-  <h2>1. One mistake is enough</h2>
-  <p>This vault uses ML-DSA-87, but verifies against whatever public key the caller sends.</p>
-  <div class="row">
-    <div class="head"><span class="title">Before: drain it with the attacker's own key</span><button id="drain">Send on chain</button></div>
-    <div class="out" id="drain-out"></div>
-  </div>
-  <div id="primary"></div>
-
-  <h2>2. Attack the guarded vault</h2>
-  <p><button class="primary" id="simulate-all">Run all attacks (live simulation)</button>
-     <button id="send-all">Send all as real transactions</button></p>
-  <p class="muted">Simulation is an <code>eth_call</code> against the deployed contract: free and instant. "Send" mines a transaction and gives you its hash.</p>
-  <div id="rows"></div>
-  <p class="muted">Refused calls are mined and reverted (EVM receipt status 0x0). The explorer's "Status" line can still read "success", because it shows the outer transaction.</p>
-
-  <h2>Recorded runs</h2>
-  <ul id="recorded"></ul>
-
-  <h2>Three contracts retrofitted</h2>
-  <p class="muted">Each function gains <code>nonce</code>, <code>deadline</code> and <code>pqSig</code>; callers sign with ML-DSA-87. About 183,000 extra gas per guarded call.</p>
-  <div id="retrofits"></div>
-
-  <h2>The retrofit</h2>
-  <pre>contract Vault is OnlyPQ {
-    function withdraw(address payable to, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata pqSig)
-        external
-        onlyPQ(guardian, keccak256(abi.encode(to, amount)), nonce, deadline, pqSig)
-    { ... }
+<header>
+  <div class="wrap">
+    <nav>
+      <span class="brand"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffb224"/></svg>Sera Bolt</span>
+      <span class="chip">QoreChain testnet · no wallet</span>
+    </nav>
+    <div class="hero">
+      <h1>Using post-quantum signatures <em>isn't the same</em> as being safe.</h1>
+      <p class="sub">Sera Bolt is a drop-in guard for QoreChain contracts that makes the safe way the default. Attack it yourself: this server plays the attacker and pays the gas.</p>
+      <div class="code">
+        <div class="bar">The retrofit: one inheritance, one modifier</div>
+<pre><b>contract Vault is OnlyPQ</b> {
+  function withdraw(
+    address payable to, uint256 amount,
+    uint256 nonce, uint256 deadline,
+    bytes calldata pqSig
+  ) external
+    <b>onlyPQ(</b>guardian,
+      keccak256(abi.encode(to, amount)),
+      nonce, deadline, pqSig<b>)</b>
+  { ... }
 }</pre>
-  <p class="muted">Source, diffs, tests and limits: <a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">github.com/AjKadri/sera-bolt</a></p>
+      </div>
+      <div class="cta">
+        <button class="primary" id="hero-run">Run all attacks</button>
+        <button id="hero-drain">Drain the naive vault</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p id="notice" class="muted"></p>
+
+    <section id="naive">
+      <p class="eyebrow">One mistake is enough</p>
+      <h2>Post-quantum, and still drainable</h2>
+      <p class="muted">This vault uses ML-DSA-87, but verifies against whatever public key the caller sends. The attacker signs with their own key.</p>
+      <div class="row">
+        <div class="head"><span class="title">Before: drain it with the attacker's own key</span><button class="primary" id="drain">Send on chain</button></div>
+        <div class="out" id="drain-out"></div>
+      </div>
+      <div id="primary"></div>
+    </section>
+
+    <section id="matrix">
+      <p class="eyebrow">The attack matrix</p>
+      <h2>Attack the guarded vault</h2>
+      <p class="muted">Simulation is an <code>eth_call</code> against the deployed contract: free and instant. "Send" mines a transaction and gives you its hash.</p>
+      <div class="actions">
+        <button class="primary" id="simulate-all">Run all attacks (live simulation)</button>
+        <button id="send-all">Send all as real transactions</button>
+        <span id="score" aria-live="polite"></span>
+      </div>
+      <div id="rows"></div>
+      <p class="muted note">Refused calls are mined and reverted (EVM receipt status 0x0). The explorer's "Status" line can still read "success", because it shows the outer transaction.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><strong>9/9</strong><span>attacks refused on testnet</span></div>
+      <div class="stat"><strong>3</strong><span>contracts retrofitted</span></div>
+      <div class="stat"><strong>~183k</strong><span>extra gas per guarded call</span></div>
+      <div class="stat"><strong>QCAI</strong><span>audited (stage 2 pending)</span></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section>
+      <p class="eyebrow">Proof of reuse</p>
+      <h2>Three contracts retrofitted</h2>
+      <p class="muted">Each guarded function gains <code>nonce</code>, <code>deadline</code> and <code>pqSig</code>; callers sign with ML-DSA-87.</p>
+      <div id="retrofits"></div>
+    </section>
+
+    <section>
+      <p class="eyebrow">On the record</p>
+      <h2>Recorded runs</h2>
+      <ul id="recorded"></ul>
+    </section>
+
+    <footer>
+      <p class="muted">Testnet only, synthetic funds. Source, diffs, tests and limits: <a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">github.com/AjKadri/sera-bolt</a></p>
+    </footer>
+  </div>
 </main>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -145,25 +238,42 @@ fetch("/api/matrix").then((r) => r.json()).then((d) => {
   loadReceipts();
 }).catch(() => { $("#notice").textContent = "Could not load the matrix."; });
 function diffBlock(text) {
-  const pre = el("pre");
-  for (const line of text.split("\n")) {
-    const cls = line.startsWith("+") && !line.startsWith("+++") ? "add" : line.startsWith("-") && !line.startsWith("---") ? "del" : "";
-    pre.append(el("span", cls, line || " "), document.createTextNode("\n"));
+  const pre = el("pre", "diff");
+  for (const line of text.replace(/\n$/, "").split("\n")) {
+    const cls = line.startsWith("@@") ? "hunk" : line.startsWith("+++") || line.startsWith("---") ? "file"
+      : line.startsWith("+") ? "add" : line.startsWith("-") ? "del" : "ctx";
+    pre.append(el("span", cls, line || " "));
   }
   return pre;
 }
+const count = (diff, sign) => diff.split("\n").filter((l) => l.startsWith(sign) && !l.startsWith(sign.repeat(3))).length;
 fetch("/api/retrofits").then((r) => r.json()).then((list) => {
   for (const item of list) {
-    const box = el("div", "row"), details = el("details"), ul = el("ul");
+    const box = el("article", "card"), details = el("details"), ul = el("ul", "txs"), summary = el("summary", "", "Show the diff ");
+    summary.append(el("span", "plus", "+" + count(item.diff, "+")), document.createTextNode(" "), el("span", "minus", "−" + count(item.diff, "-")));
     for (const t of item.txs) { const li = el("li"); li.append(document.createTextNode(t.label + ": "), recordedLink(t.hash)); ul.append(li); }
-    details.append(el("summary", "", "Show the diff"), diffBlock(item.diff));
-    box.append(el("div", "title", item.title), el("p", "muted", item.note), ul, details);
+    details.append(summary, diffBlock(item.diff));
+    box.append(el("h3", "", item.title.replace(/^\d\. /, "")), el("p", "muted", item.note), ul, details);
     $("#retrofits").append(box);
   }
   loadReceipts();
 }).catch(() => {});
-$("#simulate-all").onclick = async (e) => { e.target.disabled = true; await Promise.all(data.rows.map(simulate)); e.target.disabled = false; };
-$("#send-all").onclick = async (e) => { e.target.disabled = true; await send(data.rows, "/api/send-all"); e.target.disabled = false; };
+function tally() {
+  if (!data) return;
+  const blocked = data.rows.filter((r) => $("#out-" + r.id).querySelector(".refused")).length;
+  $("#score").textContent = blocked ? blocked + "/" + data.rows.length + " blocked" : "";
+}
+async function runAll() {
+  if (!data) return;
+  const buttons = [$("#simulate-all"), $("#hero-run")];
+  buttons.forEach((b) => b.disabled = true);
+  await Promise.all(data.rows.map((r) => simulate(r).then(tally)));
+  buttons.forEach((b) => b.disabled = false);
+}
+$("#simulate-all").onclick = runAll;
+$("#hero-run").onclick = () => { $("#matrix").scrollIntoView(); runAll(); };
+$("#hero-drain").onclick = () => { $("#naive").scrollIntoView(); if (!$("#drain").disabled) $("#drain").click(); };
+$("#send-all").onclick = async (e) => { e.target.disabled = true; await send(data.rows, "/api/send-all"); tally(); e.target.disabled = false; };
 $("#drain").onclick = async (e) => {
   e.target.disabled = true;
   const out = $("#drain-out"); out.textContent = "Refilling and draining…";

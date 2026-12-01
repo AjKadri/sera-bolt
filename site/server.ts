@@ -181,13 +181,22 @@ setInterval(() => {
 }, 600_000).unref();
 
 // ---- http ----
+// The only files served besides the API.
+const PAGES: Record<string, [file: string, type: string]> = {
+  "/": ["public/index.html", "text/html"],
+  "/demo": ["public/demo.html", "text/html"],
+  "/demo/": ["public/demo.html", "text/html"],
+  "/style.css": ["public/style.css", "text/css"],
+};
+
 function reply(res: ServerResponse, status: number, body: unknown, type = "application/json") {
   res.writeHead(status, {
     "content-type": `${type}; charset=utf-8`,
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
-    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'",
+    "content-security-policy":
+      "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'",
   });
   res.end(typeof body === "string" ? body : JSON.stringify(body));
 }
@@ -210,7 +219,12 @@ const row = (id: unknown) => fx.rows.find((r) => r.id === id);
 createServer(async (req, res) => {
   const path = (req.url ?? "/").split("?")[0];
   try {
-    if (req.method === "GET" && path === "/") return reply(res, 200, readFileSync(join(HERE, "public/index.html"), "utf8"), "text/html");
+    const page = req.method === "GET" ? PAGES[path!] : undefined;
+    if (page) return reply(res, 200, readFileSync(join(HERE, page[0]), "utf8"), page[1]);
+    if (req.method === "GET" && path === "/font.woff2") {
+      res.writeHead(200, { "content-type": "font/woff2", "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" });
+      return res.end(readFileSync(join(HERE, "public/display.woff2")));
+    }
     if (req.method === "GET" && path === "/api/matrix") {
       return reply(res, 200, {
         ...fx, rows: fx.rows.map(({ calldata, ...r }) => r), live: !existsSync(KILL), limits: LIMITS,

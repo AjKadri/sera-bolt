@@ -3,288 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#09090a">
-<meta name="description" content="Sera Bolt: a drop-in post-quantum guard for QoreChain contracts. Run the attacks yourself on testnet.">
-<title>Sera Bolt attack matrix</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#faf9f6">
+<meta name="description" content="Sera Bolt is a drop-in post-quantum guard for QoreChain contracts. Try the live attacks, no wallet needed.">
+<title>Sera Bolt</title>
+<link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
 <style>
-  :root{--bg:#09090a;--card:#121214;--card2:#0d0d0f;--line:#26262b;--fg:#f4f2ee;--muted:#a09c94;--amber:#ffb224;--green:#4ade80;--red:#ff6159}
-  *{box-sizing:border-box}
-  html{scroll-behavior:auto;scroll-padding-top:12px}
-  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-text-size-adjust:100%}
-  .wrap{max-width:920px;margin:0 auto;padding:0 16px;min-width:0}
-  a{color:var(--amber);text-underline-offset:2px}
-  p{margin:10px 0}.muted{color:var(--muted);font-size:.93rem}
-  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-  code{font-size:.9em}
-  nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}
-  .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.02em;font-size:1.1rem}
-  .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.75rem;color:var(--muted);white-space:nowrap}
-  header{background:radial-gradient(60% 55% at 50% 0%,rgba(255,178,36,.17),transparent 70%);border-bottom:1px solid var(--line)}
-  .hero{text-align:center;padding:28px 0 36px}
-  h1{font-size:clamp(2rem,7.6vw,3.9rem);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin:0 auto 16px;max-width:17ch;text-wrap:balance}
-  h1 em{font-style:normal;color:var(--amber)}
-  .sub{color:var(--muted);max-width:54ch;margin:0 auto 22px;font-size:1.05rem}
-  .code{text-align:left;max-width:640px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden}
-  .code .bar{padding:8px 14px;border-bottom:1px solid var(--line);font-size:.78rem;color:var(--muted)}
-  .code pre{margin:0;padding:14px;font-size:clamp(.68rem,2.7vw,.84rem);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-  .code b{color:var(--amber);font-weight:700}
-  .cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
-  button{font:inherit;font-size:.93rem;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:9px 18px;cursor:pointer;min-height:42px}
-  button.primary{background:var(--amber);border-color:var(--amber);color:#17110a}
-  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-  button:disabled{opacity:.45;cursor:default}
-  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
-  .stat{padding:18px 10px;text-align:center;border-left:1px solid var(--line)}
-  .stat:first-child{border-left:0}
-  .stat strong{display:block;font-size:clamp(1.5rem,5vw,2.2rem);letter-spacing:-.03em;line-height:1.1}
-  .stat span{display:block;color:var(--muted);font-size:.8rem;line-height:1.35;margin-top:4px}
-  section{padding:44px 0;border-bottom:1px solid var(--line)}
-  .eyebrow{color:var(--amber);font:600 .74rem/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;border-left:2px solid var(--amber);padding-left:8px;margin:0 0 12px}
-  h2{font-size:clamp(1.5rem,5.4vw,2.2rem);letter-spacing:-.025em;line-height:1.15;margin:0 0 8px;text-wrap:balance}
-  h3{font-size:1.02rem;margin:0 0 4px;letter-spacing:-.01em}
-  .row,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;min-width:0}
-  .head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .title{font-weight:600;flex:1 1 240px;min-width:0}
-  .out{font-size:.9rem;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
-  .refused{color:var(--green);font-weight:700}.drained{color:var(--red);font-weight:700}
-  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 6px}
-  #score{color:var(--green);font-weight:800;font-size:1.05rem}
-  .note{border-left:2px solid var(--line);padding-left:12px}
-  ul.txs,#recorded{padding-left:18px;margin:10px 0;font-size:.9rem}
-  ul.txs li,#recorded li{margin:4px 0;overflow-wrap:anywhere}
-  summary{cursor:pointer;font-weight:600;padding:6px 0}
-  .plus{color:var(--green)}.minus{color:var(--red)}
-  .diff{margin:8px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--card2);max-height:360px;overflow:auto;font-size:.76rem;line-height:1.6;padding:8px 0}
-  .diff span{display:block;white-space:pre;padding:0 12px;min-width:max-content}
-  .diff .add{background:rgba(74,222,128,.11);color:#a7f0c0}.diff .del{background:rgba(255,97,89,.11);color:#ffb0ab}
-  .diff .hunk{color:var(--amber)}.diff .file,.diff .ctx{color:var(--muted)}
-  footer{padding:28px 0 56px}
-  @media (max-width:640px){
-    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
-    .cta button,.actions button{flex:1 1 100%}
-    .head button{flex:1 1 40%}
-    .hero{padding:16px 0 28px}
-    section{padding:32px 0}
-  }
+  .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:center;padding:28px 0 48px}
+  .hero .name{font:800 1.15rem Display,sans-serif;margin:0 0 10px;background:var(--amber);display:inline-block;padding:2px 12px;border-radius:999px}
+  .hero h1{font-size:clamp(2.1rem,5vw,2.95rem)}
+  .feed{display:grid;gap:12px}
+  .feed .notice-card:nth-child(2){animation-delay:.9s}
+  .feed .notice-card:nth-child(2) .bolt .bar{animation-delay:1.25s}
+  .feed .notice-card:nth-child(1){animation-delay:.2s}
+  .band .panel{margin-top:18px}
+  .steps{display:grid;gap:14px;margin:20px 0}
+  .step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+  .num{font:800 1.5rem Display,sans-serif;background:var(--soft);border-radius:14px;width:52px;height:52px;display:grid;place-items:center}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+  .grid .card{margin:0}
+  .err{display:inline-block;background:var(--green-soft);color:var(--green);border-radius:8px;padding:2px 8px;font-weight:700;overflow-wrap:anywhere}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+  .two .card{margin:0}
+  .two ul{padding-left:18px;margin:8px 0}
+  summary{cursor:pointer;font-weight:700}
+  @media (max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.hero{gap:22px;padding:12px 0 36px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <nav>
-      <span class="brand"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#ffb224"/></svg>Sera Bolt</span>
-      <span class="chip">QoreChain testnet · no wallet</span>
-    </nav>
-    <div class="hero">
-      <h1>Using post-quantum signatures <em>isn't the same</em> as being safe.</h1>
-      <p class="sub">Sera Bolt is a drop-in guard for QoreChain contracts that makes the safe way the default. Attack it yourself: this server plays the attacker and pays the gas.</p>
-      <div class="code">
-        <div class="bar">The retrofit: one inheritance, one modifier</div>
-<pre><b>contract Vault is OnlyPQ</b> {
-  function withdraw(
-    address payable to, uint256 amount,
-    uint256 nonce, uint256 deadline,
-    bytes calldata pqSig
-  ) external
-    <b>onlyPQ(</b>guardian,
-      keccak256(abi.encode(to, amount)),
-      nonce, deadline, pqSig<b>)</b>
-  { ... }
-}</pre>
-      </div>
+<header class="wrap">
+  <nav>
+    <a class="brand" href="/">Sera Bolt</a>
+    <span class="navlinks"><a class="hide" href="#how">How it works</a><a class="hide" href="#faq">FAQ</a><a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a></span>
+  </nav>
+  <div class="hero">
+    <div>
+      <p class="name">Sera Bolt</p>
+      <h1>Using post&#8209;quantum signatures isn't the same as being safe.</h1>
+      <p class="muted">A drop-in guard for QoreChain contracts: money moves only with the registered owner's post-quantum signature.</p>
       <div class="cta">
-        <button class="primary" id="hero-run">Run all attacks</button>
-        <button id="hero-drain">Drain the naive vault</button>
+        <a class="btn primary" href="/demo">Try the live attacks, no wallet</a>
+        <a class="btn" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a>
       </div>
+    </div>
+    <div class="feed" aria-label="Two recorded testnet transactions">
+      <div class="notice-card bad enter"><div class="icon"><svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></div><div><strong>Naive vault drained ✗</strong><small>1 → 0 QOR · tx <a href="https://explore.qore.network/tx/0xe714446c33869af8de08fd2d8ea25bbd3739786906b49a7c74fcbcca211c4544?network=testnet" target="_blank" rel="noreferrer">0xe714446c…</a></small></div></div>
+      <div class="notice-card ok enter"><div class="icon"><svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="19" y="8" width="3" height="8" rx="1" fill="currentColor"/><rect class="bar" x="8" y="10.5" width="13" height="3" rx="1.5" fill="currentColor"/></svg></div><div><strong>Attack blocked on withdraw(): PQBadSignature</strong><small>1 QOR kept · tx <a href="https://explore.qore.network/tx/0x22c4a50d2c19c3311f23b91d55e91559b428ca0dcf69c5040f83b8fa2d70eea9?network=testnet" target="_blank" rel="noreferrer">0x22c4a50d…</a></small></div></div>
+      <p class="muted">Recorded on testnet, 1 December 2026: the same call, sent to both vaults.</p>
     </div>
   </div>
 </header>
 
 <main>
-  <div class="wrap">
-    <p id="notice" class="muted"></p>
-
-    <section id="naive">
-      <p class="eyebrow">One mistake is enough</p>
-      <h2>Post-quantum, and still drainable</h2>
-      <p class="muted">This vault uses ML-DSA-87, but verifies against whatever public key the caller sends. The attacker signs with their own key.</p>
-      <div class="row">
-        <div class="head"><span class="title">Before: drain it with the attacker's own key</span><button class="primary" id="drain">Send on chain</button></div>
-        <div class="out" id="drain-out"></div>
+  <div class="band">
+    <section class="wrap">
+      <span class="kicker" style="background:#fff">The problem</span>
+      <h2>One mistake is enough</h2>
+      <p>This vault used ML-DSA signatures, nonces and deadlines, and still got drained, because it trusted a key sent by the caller. We wrote it with that one mistake on purpose.</p>
+      <div class="panel">
+        <div class="bar"><span>CallerKeyVault.sol</span><span>the mistake</span></div>
+<pre class="editor"><span class="dim">function withdraw(</span><span class="dim">  address payable to, uint256 amount,</span><span class="dim">  uint256 nonce_, uint256 deadline,</span><span class="del">  bytes calldata <mark class="bad">pqPubkey</mark>,</span><span class="dim">  bytes calldata pqSig</span><span class="dim">) external {</span><span class="dim">  // nonce and deadline checked: fine</span><span class="del">  if (!PQC_VERIFY.pqcVerify(</span><span class="del">      <mark class="bad">pqPubkey</mark>, pqSig, message))</span><span class="dim">    revert BadPqcSignature();</span></pre>
       </div>
-      <div id="primary"></div>
-    </section>
-
-    <section id="matrix">
-      <p class="eyebrow">The attack matrix</p>
-      <h2>Attack the guarded vault</h2>
-      <p class="muted">Simulation is an <code>eth_call</code> against the deployed contract: free and instant. "Send" mines a transaction and gives you its hash.</p>
-      <div class="actions">
-        <button class="primary" id="simulate-all">Run all attacks (live simulation)</button>
-        <button id="send-all">Send all as real transactions</button>
-        <span id="score" aria-live="polite"></span>
-      </div>
-      <div id="rows"></div>
-      <p class="muted note">Refused calls are mined and reverted (EVM receipt status 0x0). The explorer's "Status" line can still read "success", because it shows the outer transaction.</p>
+      <p>The attacker signed with <strong>their own</strong> valid key. <a href="https://explore.qore.network/tx/0xe714446c33869af8de08fd2d8ea25bbd3739786906b49a7c74fcbcca211c4544?network=testnet" target="_blank" rel="noreferrer">See the drain transaction</a>, then <a href="https://explore.qore.network/tx/0x22c4a50d2c19c3311f23b91d55e91559b428ca0dcf69c5040f83b8fa2d70eea9?network=testnet" target="_blank" rel="noreferrer">the same call refused</a> by the guarded vault.</p>
     </section>
   </div>
 
-  <div class="wrap">
-    <div class="stats">
-      <div class="stat"><strong>9/9</strong><span>attacks refused on testnet</span></div>
-      <div class="stat"><strong>3</strong><span>contracts retrofitted</span></div>
-      <div class="stat"><strong>~183k</strong><span>extra gas per guarded call</span></div>
-      <div class="stat"><strong>QCAI</strong><span>audited (stage 2 pending)</span></div>
+  <section class="wrap" id="how">
+    <span class="kicker">How it works</span>
+    <h2>Three steps to bolt it shut</h2>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><div><h3>Inherit OnlyPQ</h3><p class="muted"><code>contract Vault is OnlyPQ</code></p></div></div>
+      <div class="step"><span class="num">02</span><div><h3>Add onlyPQ(...)</h3><p class="muted">Name who must sign, and hash the arguments that matter.</p></div></div>
+      <div class="step"><span class="num">03</span><div><h3>Sign with ML-DSA-87</h3><p class="muted">The owner signs the call; anyone can submit it.</p></div></div>
     </div>
-  </div>
+    <div class="panel">
+      <div class="bar"><span>Vault.sol</span><span>illustration</span></div>
+<pre class="editor"><span class="del">- contract Vault {</span><span class="add">+ contract Vault <mark>is OnlyPQ</mark> {</span><span class="del">-   function withdraw(</span><span class="del">-     address payable to, uint256 amount</span><span class="del">-   ) external onlyOwner {</span><span class="add">+   function withdraw(</span><span class="add">+     address payable to, uint256 amount,</span><span class="add">+     uint256 nonce, uint256 deadline,</span><span class="add">+     bytes calldata pqSig</span><span class="add">+   ) external <mark>onlyPQ(</mark>guardian,</span><span class="add">+     keccak256(abi.encode(to, amount)),</span><span class="add">+     nonce, deadline, pqSig<mark>)</mark> {</span><span class="dim">      ...</span></pre>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <div class="bar"><span>sign.ts</span><span>@qorechain/sdk + viem</span></div>
+<pre class="editor"><span class="dim">// the 32 bytes the owner signs</span><span class="">const digest =</span><span class="">  await vault.read.pqDigest([</span><span class="">    owner, selector, argsHash,</span><span class="">    0n, nonce, deadline,</span><span class="">  ]);</span><span class="">const pqSig = toHex(</span><span class="">  pqcSign(secretKey, toBytes(digest)));</span></pre>
+    </div>
+    <p class="muted">Real before-and-after diffs: <a href="https://github.com/AjKadri/sera-bolt/tree/main/docs/diffs" rel="noreferrer">three retrofitted contracts</a>.</p>
+  </section>
 
-  <div class="wrap">
-    <section>
-      <p class="eyebrow">Proof of reuse</p>
-      <h2>Three contracts retrofitted</h2>
-      <p class="muted">Each guarded function gains <code>nonce</code>, <code>deadline</code> and <code>pqSig</code>; callers sign with ML-DSA-87.</p>
-      <div id="retrofits"></div>
-    </section>
+  <section class="wrap">
+    <span class="kicker">What it handles</span>
+    <h2>The traps, already covered</h2>
+    <p class="muted">Each one is refused with a named error.</p>
+    <div class="grid">
+        <div class="card"><h3>A key the caller sends</h3><p class="muted">An attacker's own key verifies fine. The guard reads the registry instead.</p><code class="err">PQBadSignature</code></div>
+        <div class="card"><h3>No registered key</h3><p class="muted">Nothing to check against, or the key was revoked.</p><code class="err">PQKeyNotRegistered</code></div>
+        <div class="card"><h3>A key nobody proved</h3><p class="muted">Registered without proof of possession.</p><code class="err">PQNoPossessionProof</code></div>
+        <div class="card"><h3>The wrong algorithm</h3><p class="muted">Only ML-DSA-87 counts.</p><code class="err">PQWrongAlgorithm</code></div>
+        <div class="card"><h3>A silent precompile</h3><p class="muted">An inactive address answers success with no data.</p><code class="err">PQPrecompileInactive</code></div>
+        <div class="card"><h3>A failing precompile</h3><p class="muted">Any error means no.</p><code class="err">PQPrecompileFailed</code></div>
+        <div class="card"><h3>Using a signature twice</h3><p class="muted">Each signer has a nonce, used up on success.</p><code class="err">PQReplay</code></div>
+        <div class="card"><h3>Moving a signature elsewhere</h3><p class="muted">Another contract, chain, function, argument or amount.</p><code class="err">PQBadSignature</code></div>
+        <div class="card"><h3>An old signature</h3><p class="muted">Every signature has a deadline.</p><code class="err">PQExpired</code></div>
+    </div>
+  </section>
 
-    <section>
-      <p class="eyebrow">On the record</p>
-      <h2>Recorded runs</h2>
-      <ul id="recorded"></ul>
-    </section>
+  <section class="wrap">
+    <span class="kicker">Proof</span>
+    <h2>Don't take our word for it</h2>
+    <div class="stats">
+      <a class="stat" href="/demo"><span class="big">9/9</span><span>attacks refused on testnet. Run them →</span></a>
+      <a class="stat" href="https://github.com/AjKadri/sera-bolt/tree/main/docs/diffs" rel="noreferrer"><span class="big">3</span><span>contracts retrofitted. See the diffs →</span></a>
+      <a class="stat" href="https://github.com/AjKadri/sera-bolt/actions" rel="noreferrer"><span class="big">62</span><span>tests. See the CI runs →</span></a>
+      <div class="stat"><span class="big">QCAI</span><span>audited (stage 2 pending)</span></div>
+    </div>
+  </section>
 
-    <footer>
-      <p class="muted">Testnet only, synthetic funds. Source, diffs, tests and limits: <a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">github.com/AjKadri/sera-bolt</a></p>
-    </footer>
-  </div>
+  <section class="wrap">
+    <span class="kicker">Layers</span>
+    <h2>The chain guards your account. Sera Bolt guards your contract.</h2>
+    <div class="two">
+      <div class="card">
+        <h3>What QoreChain already protects</h3>
+        <ul>
+          <li>An EVM transaction runs only inside a window opened with the sender's post-quantum key.</li>
+          <li>Since v3.2.8, <code>ecrecover</code> for an account with a post-quantum key works only while that account's window admits the contract.</li>
+          <li>QoreX documents a window per dApp transaction, limited to the contracts called.</li>
+        </ul>
+        <p class="muted">These are strong defences. Sera Bolt does not replace them.</p>
+      </div>
+      <div class="card">
+        <h3>What Sera Bolt adds</h3>
+        <ul>
+          <li>Checks inside your contract, where a window cannot see your mistakes.</li>
+          <li>The signer's key comes from the chain's registry, proven and ML-DSA-87.</li>
+          <li>Every signature is bound to one call, once, until a deadline.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="faq">
+    <span class="kicker">FAQ and limits</span>
+    <h2>The honest small print</h2>
+        <details class="card"><summary>Does it work on mainnet?</summary><p class="muted">Not yet. The post-quantum precompiles it relies on are active on testnet only.</p></details>
+        <details class="card"><summary>Is it really one line?</summary><p class="muted">One inheritance plus one modifier. The function also gains <code>nonce</code>, <code>deadline</code> and <code>pqSig</code> arguments, and callers sign with ML-DSA-87. A busy function can hit "stack too deep" and need its body moved into a helper.</p></details>
+        <details class="card"><summary>What does it cost?</summary><p class="muted">About 183,000 extra gas per guarded call.</p></details>
+        <details class="card"><summary>What can it not do for me?</summary><p class="muted">It cannot tell where your <code>signer</code> address came from, or whether you hashed every argument that matters. <code>msg.sender</code> is not signed. A single signature cannot be cancelled before its deadline, short of using its nonce or rotating the key.</p></details>
+        <details class="card"><summary>Has it been audited?</summary><p class="muted">By QCAI, an AI review: stage 1 is done and stage 2 is pending. It is not a formal audit.</p></details>
+    <p class="muted">Full limitations are in the <a href="https://github.com/AjKadri/sera-bolt#limits" rel="noreferrer">README</a>.</p>
+  </section>
 </main>
-<script>
-const $ = (s) => document.querySelector(s);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const txLink = (hash, label) => {
-  const a = el("a", "", label || hash); a.href = "https://explore.qore.network/tx/" + hash + "?network=testnet"; a.target = "_blank"; a.rel = "noreferrer"; return a;
-};
-// The status of the EVM receipt, as read from the chain by this server.
-const receiptText = (status) => status === "reverted" ? "reverted (status 0x0)" : status === "success" ? "success (status 0x1)" : "not read";
-const receipts = {};
-function recordedLink(hash) {
-  const span = el("span");
-  const status = el("span", "receipt");
-  status.dataset.hash = hash;
-  status.textContent = receipts[hash] ? " · receipt: " + receiptText(receipts[hash]) : "";
-  span.append(txLink(hash, hash.slice(0, 18) + "…"), status);
-  return span;
-}
-function loadReceipts() {
-  fetch("/api/receipts").then((r) => r.ok ? r.json() : {}).then((j) => {
-    Object.assign(receipts, j);
-    document.querySelectorAll(".receipt").forEach((s) => { const v = receipts[s.dataset.hash]; if (v) s.textContent = " · receipt: " + receiptText(v); });
-  }).catch(() => {});
-}
-let data;
-async function api(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
-  const j = await r.json().catch(() => ({ error: "No answer from the server." }));
-  if (!r.ok) throw new Error(j.error || "Request failed.");
-  return j;
-}
-function show(id, parts) { const o = $("#out-" + id); o.replaceChildren(...parts); }
-function verdict(row, result, how) {
-  const ok = result === row.expected;
-  return el("span", ok ? "refused" : "drained", ok ? "Blocked ✓ attack refused (" + how + ")" : "Unexpected ✗ " + result);
-}
-function failed(row, error) {
-  show(row.id, [document.createTextNode(error + " Recorded run: "), recordedLink(row.recorded)]);
-}
-async function simulate(row) {
-  show(row.id, [document.createTextNode("Asking the chain…")]);
-  try { const r = await api("/api/simulate", { id: row.id }); show(row.id, [verdict(row, r.result, "simulated live, nothing mined"), document.createTextNode(" · " + r.result)]); }
-  catch (e) { failed(row, e.message); }
-}
-function mined(row, r) {
-  const how = r.status === "reverted" ? "reverted 0x0" : receiptText(r.status);
-  const ok = r.status === "reverted" ? r.result : "not reverted";
-  show(row.id, [verdict(row, ok, how), document.createTextNode(" · " + r.result + " · "), txLink(r.hash)]);
-}
-async function send(rows, path, body) {
-  rows.forEach((r) => show(r.id, [document.createTextNode("Sending…")]));
-  try { const j = await api(path, body); j.results.forEach((r) => mined(rows.find((x) => x.id === r.id), r)); }
-  catch (e) { rows.forEach((r) => failed(r, e.message)); }
-}
-function card(row) {
-  const box = el("div", "row"), head = el("div", "head"), sim = el("button", "", "Try"), snd = el("button", "", "Send on chain");
-  sim.onclick = () => simulate(row);
-  snd.onclick = async () => { snd.disabled = true; await send([row], "/api/send", { id: row.id }); snd.disabled = false; };
-  head.append(el("span", "title", row.title), sim, snd);
-  const out = el("div", "out"); out.id = "out-" + row.id;
-  out.textContent = "Expected: " + row.expected;
-  box.append(head, out);
-  return box;
-}
-fetch("/api/matrix").then((r) => r.json()).then((d) => {
-  data = d;
-  if (!d.live) $("#notice").textContent = "Live sending is switched off right now. Simulation and recorded runs still work.";
-  for (const row of d.rows) (row.group === "primary" ? $("#primary") : $("#rows")).append(card(row));
-  const recorded = [
-    ["Before vault drained by the attacker's own key", d.recorded.before],
-    ["Owner's genuine signature accepted (control)", d.recorded.legit],
-    ["ECDSA vault drained with a stolen key (requires a window the owner opened by hand; manual windows can't name specific contracts)", d.recorded.ecdsaBefore],
-    ["Guarded vault refusing the identical call", d.recorded.ecdsaAfter],
-  ];
-  for (const [label, hash] of recorded) {
-    const li = el("li"); li.append(document.createTextNode(label + ": "), recordedLink(hash)); $("#recorded").append(li);
-  }
-  loadReceipts();
-}).catch(() => { $("#notice").textContent = "Could not load the matrix."; });
-function diffBlock(text) {
-  const pre = el("pre", "diff");
-  for (const line of text.replace(/\n$/, "").split("\n")) {
-    const cls = line.startsWith("@@") ? "hunk" : line.startsWith("+++") || line.startsWith("---") ? "file"
-      : line.startsWith("+") ? "add" : line.startsWith("-") ? "del" : "ctx";
-    pre.append(el("span", cls, line || " "));
-  }
-  return pre;
-}
-const count = (diff, sign) => diff.split("\n").filter((l) => l.startsWith(sign) && !l.startsWith(sign.repeat(3))).length;
-fetch("/api/retrofits").then((r) => r.json()).then((list) => {
-  for (const item of list) {
-    const box = el("article", "card"), details = el("details"), ul = el("ul", "txs"), summary = el("summary", "", "Show the diff ");
-    summary.append(el("span", "plus", "+" + count(item.diff, "+")), document.createTextNode(" "), el("span", "minus", "−" + count(item.diff, "-")));
-    for (const t of item.txs) { const li = el("li"); li.append(document.createTextNode(t.label + ": "), recordedLink(t.hash)); ul.append(li); }
-    details.append(summary, diffBlock(item.diff));
-    box.append(el("h3", "", item.title.replace(/^\d\. /, "")), el("p", "muted", item.note), ul, details);
-    $("#retrofits").append(box);
-  }
-  loadReceipts();
-}).catch(() => {});
-function tally() {
-  if (!data) return;
-  const blocked = data.rows.filter((r) => $("#out-" + r.id).querySelector(".refused")).length;
-  $("#score").textContent = blocked ? blocked + "/" + data.rows.length + " blocked" : "";
-}
-async function runAll() {
-  if (!data) return;
-  const buttons = [$("#simulate-all"), $("#hero-run")];
-  buttons.forEach((b) => b.disabled = true);
-  await Promise.all(data.rows.map((r) => simulate(r).then(tally)));
-  buttons.forEach((b) => b.disabled = false);
-}
-$("#simulate-all").onclick = runAll;
-$("#hero-run").onclick = () => { $("#matrix").scrollIntoView(); runAll(); };
-$("#hero-drain").onclick = () => { $("#naive").scrollIntoView(); if (!$("#drain").disabled) $("#drain").click(); };
-$("#send-all").onclick = async (e) => { e.target.disabled = true; await send(data.rows, "/api/send-all"); tally(); e.target.disabled = false; };
-$("#drain").onclick = async (e) => {
-  e.target.disabled = true;
-  const out = $("#drain-out"); out.textContent = "Refilling and draining…";
-  try {
-    const r = await api("/api/drain-before");
-    out.replaceChildren(el("span", "drained", r.status === "success" ? "Drained ✗ " + r.balanceBefore + " → " + r.balanceAfter + " QOR" : "The drain failed"), document.createTextNode(" · receipt: " + receiptText(r.status) + " · "), txLink(r.hash));
-  } catch (err) {
-    out.replaceChildren(document.createTextNode(err.message + " Recorded run: "), recordedLink(data.recorded.before));
-  }
-  e.target.disabled = false;
-};
-</script>
+
+<footer>
+  <div class="wrap">
+    <div class="footlinks">
+      <a href="/demo">Demo</a>
+      <a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a>
+      <span>Video (coming soon)</span>
+      <span>AI_USAGE.md (coming soon)</span>
+    </div>
+    <p>Built for Build Before Q-Day. Testnet only.</p>
+  </div>
+</footer>
 </body>
 </html>

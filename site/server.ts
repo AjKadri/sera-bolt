@@ -135,6 +135,26 @@ async function drainBefore() {
   });
 }
 
+/** Step 1 of the story: a real deposit into the flawed demo vault. */
+async function fundBefore() {
+  return serial(async () => {
+    await ensureWindow(1n);
+    const hash = await wallet.sendTransaction({ to: fx.demoVault, value: parseEther("0.001"), gas: 60_000n, nonce: await nextNonce() });
+    const r = await mined(hash);
+    return { ...r, balance: formatEther(await publicClient.getBalance({ address: fx.demoVault })) };
+  });
+}
+
+const guardedVault = () => fx.rows.find((r) => r.group === "primary")!.to;
+
+async function health() {
+  const block = await Promise.race([
+    publicClient.getBlockNumber(),
+    new Promise<never>((_, no) => setTimeout(() => no(new Error("RPC timeout")), 4000).unref()),
+  ]);
+  return { status: "ok", block: Number(block), live: !existsSync(KILL) };
+}
+
 // ---- receipts: what the chain says happened, independent of any explorer ----
 const receiptCache = new Map<string, string>();
 const recordedHashes = () =>
@@ -196,7 +216,7 @@ function reply(res: ServerResponse, status: number, body: unknown, type = "appli
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
     "content-security-policy":
-      "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'",
+      "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src data:; frame-ancestors 'none'",
   });
   res.end(typeof body === "string" ? body : JSON.stringify(body));
 }
@@ -231,6 +251,13 @@ createServer(async (req, res) => {
       });
     }
     // Only the fixed set of recorded hashes; each is fetched once and cached.
+    if (req.method === "GET" && path === "/health") {
+      try { return reply(res, 200, await health()); } catch { return reply(res, 503, { status: "degraded", live: !existsSync(KILL) }); }
+    }
+    if (req.method === "GET" && path === "/api/vaults") {
+      const [before, guarded] = await Promise.all([fx.demoVault, guardedVault()].map((address) => publicClient.getBalance({ address })));
+      return reply(res, 200, { before: formatEther(before!), guarded: formatEther(guarded!) });
+    }
     if (req.method === "GET" && path === "/api/receipts") return reply(res, 200, await recordedReceipts());
     if (req.method === "GET" && path === "/api/retrofits") return reply(res, 200, retrofits);
     if (req.method !== "POST" || !path!.startsWith("/api/")) return reply(res, 404, { error: "not found" });
@@ -253,6 +280,11 @@ createServer(async (req, res) => {
       const refused = budget(ip, rows.length);
       if (refused) return reply(res, 429, { error: refused });
       return reply(res, 200, { results: await sendRows(rows) });
+    }
+    if (path === "/api/fund-before") {
+      const refused = budget(ip, 1);
+      if (refused) return reply(res, 429, { error: refused });
+      return reply(res, 200, await fundBefore());
     }
     if (path === "/api/drain-before") {
       const refused = budget(ip, 2);

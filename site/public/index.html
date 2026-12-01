@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#faf9f6">
 <meta name="description" content="Sera Bolt is a drop-in post-quantum guard for QoreChain contracts. Try the live attacks, no wallet needed.">
+<link rel="icon" href="data:,">
 <title>Sera Bolt</title>
 <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js")</script>
@@ -27,17 +28,24 @@ section{padding-block:var(--pad)}
 .lead{color:var(--muted);max-width:60ch;font-size:clamp(18px,1.6vw,21px)}
 .ic{width:30px;height:30px;flex:0 0 auto}
 .mark{width:22px;height:22px;color:var(--amber)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:12px;font-weight:600;font-size:17px;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;transition:transform .2s,box-shadow .2s}
-.btn.primary{background:var(--amber);border-color:var(--amber);font-weight:700}
-.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
-.tertiary{font-weight:500;align-self:center;padding:8px 4px}
-a:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+/* buttons: primary (filled), secondary (outline), tertiary (text) */
+.btn{font:inherit;font-size:1rem;font-weight:600;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;min-width:44px;padding:12px 26px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;text-align:center;transition:transform .2s cubic-bezier(.16,1,.3,1),opacity .2s ease-out}
+button.primary,.btn.primary{background:var(--amber);border-color:var(--amber);font-weight:700}
+button.tertiary,.btn.tertiary{min-height:44px;padding:8px 6px;border:0;border-radius:6px;color:var(--link);background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media (hover:hover){button:not(:disabled):hover,.btn:hover{transform:translateY(-2px)}button:not(:disabled):not(.primary):not(.tertiary):hover,.btn:not(.primary):not(.tertiary):hover{background:var(--soft)}button.tertiary:not(:disabled):hover,.btn.tertiary:hover{opacity:.7;transform:none}}
+button:not(:disabled):active,.btn:active{transform:translateY(1px) scale(.97);opacity:.85}
+button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button[aria-busy=true]{opacity:.85;cursor:progress}
+button[aria-busy=true]::before{content:"";width:16px;height:16px;flex:0 0 16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 nav{position:sticky;top:0;z-index:9;background:rgba(250,249,246,.88);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
 .brand{display:flex;align-items:center;gap:8px;font:800 22px Display,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
 .links{display:flex;align-items:center;gap:28px;font-size:16px}
 .links a{color:var(--muted);text-decoration:none;transition:color .2s}.links a:hover{color:var(--ink)}
 .links .btn{min-height:44px;padding:0 20px;font-size:15px;color:var(--ink)}
+.hero .btn,.closing .btn{min-height:56px}
 /* hero */
 .hero{min-height:min(calc(100vh - 68px),920px);min-height:min(calc(100svh - 68px),920px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);align-items:center;gap:clamp(28px,4vw,72px);padding-block:clamp(36px,6vw,80px)}
 .hero h1{font-size:clamp(40px,5.65vw,92px);line-height:1;letter-spacing:-.04em;margin-bottom:28px}
@@ -45,13 +53,13 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
 .stage{background:var(--ink);color:#fff;border-radius:34px;padding:clamp(18px,2.4vw,30px);box-shadow:var(--shadow);min-width:0}
 .vault{display:block;width:min(100%,330px);height:auto;margin:4px auto 18px}
-.vault .bar{transform:translateX(0);transition:transform .7s cubic-bezier(.22,1,.36,1)}
-.vault.open .bar{transform:translateX(-34px);transition:transform .4s ease-out}
-.vault .lamp{fill:#38d39f;transition:fill .2s}.vault.open .lamp{fill:var(--amber)}
+.vault .bar{transform:translateX(0);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.vault.open .bar{transform:translateX(-14px);transition:transform .2s ease-out}
+.vault .lamp-on{opacity:0;transition:opacity .35s ease-out}
+.vault.open .lamp-on{opacity:1;transition-duration:.2s}
 .feed{list-style:none;margin:0;padding:0;position:relative;height:92px;overflow:hidden;border-radius:18px}
-.feed li{position:absolute;inset:0;display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:18px;padding:0 16px;min-width:0;transform:translateY(0);transition:transform .85s cubic-bezier(.22,1,.36,1)}
-.feed li.below{transform:translateY(calc(100% + 12px));transition:none}
-.feed li.above{transform:translateY(calc(-100% - 12px))}
+.feed li{position:absolute;inset:0;display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:18px;padding:0 16px;min-width:0}
+/* the card stays put; the script moves its content (transform and opacity only) */
 .feed .dot{width:38px;height:38px;border-radius:12px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:800;flex:0 0 38px}
 .feed div{min-width:0;line-height:1.3}
 .feed strong{display:block;color:var(--green);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -123,7 +131,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 /* faq */
 .faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px)}
 .qa{border-bottom:1px solid var(--line)}
-.qa button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;padding:28px 0;cursor:pointer;font:800 clamp(20px,2.2vw,27px)/1.25 Display,sans-serif}
+.qa button{all:unset;box-sizing:border-box;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;padding:28px 0;cursor:pointer;font:800 clamp(20px,2.2vw,27px)/1.25 Display,sans-serif}
 .qa button:focus-visible{outline:3px solid var(--amber)}
 .qa i{flex:0 0 40px;height:40px;border-radius:50%;background:var(--soft);position:relative;transition:transform .3s,background .2s}
 .qa i::before,.qa i::after{content:"";position:absolute;left:12px;right:12px;top:19px;height:2px;background:var(--ink)}
@@ -144,7 +152,7 @@ footer a{color:#fff}
 .foot{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}
 footer .brand{color:#fff}
 /* reveal: only hidden when the script is there to show it */
-.js .reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease var(--d,0ms),transform .7s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .5s ease-out var(--d,0ms),transform .5s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
 .js .reveal.in{opacity:1;transform:none}
 .js .tile.reveal.in:hover,.tile:hover{transform:translateY(-6px);box-shadow:var(--shadow);transition-delay:0s}
 @media (max-width:960px){
@@ -178,7 +186,7 @@ footer .brand{color:#fff}
 <body>
 <nav><div class="wrap">
   <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" stroke="none"/></svg>Sera Bolt</a>
-  <div class="links"><a class="opt" href="#problem">The problem</a><a class="opt" href="#how">How it works</a><a class="opt" href="#faq">FAQ</a><a class="opt" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a><a class="btn primary" href="/demo">Live demo</a></div>
+  <div class="links"><a class="opt" href="#problem">The problem</a><a class="opt" href="#how">How it works</a><a class="opt" href="#faq">FAQ</a><a class="opt" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a><a class="btn primary" href="/demo">Try the demo</a></div>
 </div></nav>
 
 <main>
@@ -189,7 +197,7 @@ footer .brand{color:#fff}
       <p class="lead">A drop-in guard for QoreChain contracts: money moves only with the registered owner's post-quantum signature.</p>
       <div class="cta">
         <a class="btn primary" href="/demo">Try the live attacks, no wallet &rarr;</a>
-        <a class="btn" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a>
+        <a class="btn" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">View the code</a>
       </div>
     </div>
     <div class="stage">
@@ -198,7 +206,7 @@ footer .brand{color:#fff}
           <circle cx="104" cy="105" r="58" fill="none" stroke="#ffb21a" stroke-width="9"/>
           <circle cx="104" cy="105" r="17" fill="#ffb21a"/>
           <path d="M104 47v36M104 127v36M46 105h36M126 105h36" stroke="#ffb21a" stroke-width="8" stroke-linecap="round"/>
-          <circle class="lamp" cx="204" cy="36" r="8"/>
+          <circle cx="204" cy="36" r="8" fill="#38d39f"/><circle class="lamp-on" cx="204" cy="36" r="8" fill="#ffb21a"/>
           <g class="bar"><rect x="190" y="88" width="112" height="34" rx="12" fill="#f4f2ee"/><rect x="206" y="97" width="10" height="16" rx="4" fill="#232327"/></g>
           <path d="M268 74h46a8 8 0 0 1 8 8v46a8 8 0 0 1-8 8h-46v-12h30V86h-30z" fill="#ffb21a"/>
         </svg>
@@ -361,18 +369,19 @@ footer .brand{color:#fff}
   let next = 1, seen = true;
   if ("IntersectionObserver" in window) new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(feed);
   setInterval(() => {
-    // one card at a time; pause off screen, in a hidden tab, and while someone is reading it
+    // pause off screen, in a hidden tab, and while someone is reading the card
     if (!seen || document.hidden || feed.matches(":hover, :focus-within")) return;
-    const old = feed.lastElementChild, li = item(runs[next++ % runs.length]);
-    li.className = "below";
-    feed.append(li);
-    vault.classList.add("open"); // an attack arrives
-    void li.offsetHeight;
-    li.className = "";
-    old.className = "above";
-    setTimeout(() => vault.classList.remove("open"), 500); // and the bolt slides shut
-    setTimeout(() => { while (feed.children.length > 1) feed.firstElementChild.remove(); }, 900);
-  }, 4200);
+    const card = feed.firstElementChild;
+    const move = (from, to, duration, easing) => [...card.children].map((c) => c.animate([from, to], { duration, easing, fill: "forwards" }).finished);
+    const there = { opacity: 1, transform: "translateY(0)" };
+    // 1. the old content leaves, 2. then the new content arrives
+    Promise.all(move(there, { opacity: 0, transform: "translateY(-6px)" }, 200, "ease-out")).then(() => {
+      card.replaceChildren(...item(runs[next++ % runs.length]).childNodes);
+      move({ opacity: 0, transform: "translateY(8px)" }, there, 350, "cubic-bezier(.16,1,.3,1)");
+    });
+    setTimeout(() => vault.classList.add("open"), 600); // 3. then the bolt answers
+    setTimeout(() => vault.classList.remove("open"), 820);
+  }, 5000);
 })();
 </script>
 </body>

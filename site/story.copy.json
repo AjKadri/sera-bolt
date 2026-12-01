@@ -1,0 +1,87 @@
+{
+  "page": {
+    "title": "Sera Bolt demo",
+    "chip": "QoreChain testnet · no wallet",
+    "heading": "Watch a vault get drained, then locked.",
+    "intro": "Five short steps. Every action is a real testnet transaction; this server plays the attacker and pays the gas. Fictional people, synthetic funds only.",
+    "steps": ["Vault", "Drain", "Guarded", "Tricks", "Add it"]
+  },
+  "common": {
+    "stepOf": "Step {n} of 5",
+    "next": "Next",
+    "locked": "Next unlocks when this step finishes.",
+    "details": "Show technical details",
+    "restart": "Restart",
+    "freePlay": "Free play",
+    "code": "View the code",
+    "sending": "Sending a real transaction…",
+    "failed": "That didn't go through: {error}",
+    "showRecorded": "Show a recorded run instead",
+    "recorded": "Recorded run, 1 December 2026. This is not a new transaction.",
+    "loading": "Couldn't load the demo. Reload the page."
+  },
+  "s1": {
+    "title": "A vault holds test QOR",
+    "text": "This vault belongs to Femi, a developer. Taking money out needs a post-quantum (ML-DSA) signature. Put a little test QOR in it.",
+    "button": "Fill the vault",
+    "busy": "Filling…",
+    "result": "The vault is funded",
+    "plain": "It now holds {balance} QOR.",
+    "recorded": "The vault we recorded started with 1 QOR."
+  },
+  "s2": {
+    "title": "Using post-quantum signatures isn't the same as being safe.",
+    "text": "This vault checks the signature against whatever public key the caller sends. So the attacker sends their own key, with a perfectly valid post-quantum signature.",
+    "button": "Drain the vault",
+    "busy": "Attacking…",
+    "result": "Drained ✗",
+    "plain": "The attacker took {amount} QOR with their own key. They never needed Femi's.",
+    "recorded": "The attacker took 1 QOR with their own key."
+  },
+  "s3": {
+    "title": "Same attack, guarded vault",
+    "text": "This vault is protected by Sera Bolt. The attacker tries the same thing: their own key and a valid signature.",
+    "button": "Attack the guarded vault",
+    "busy": "Attacking…",
+    "result": "Blocked ✓",
+    "plain": "Refused: the guard takes Femi's key from the chain (pqcKeyStatus), not from the caller, and the attacker's signature doesn't match it. The vault still holds {balance} QOR.",
+    "recorded": "Refused: the attacker's signature doesn't match the key the chain has for Femi."
+  },
+  "s4": {
+    "title": "A signature works once, in one place, for a while",
+    "text": "Now the official workshop vault (QDayVault), with Sera Bolt added. Four attempts to reuse a signature it has already accepted, or to use one somewhere else.",
+    "button": "Try four tricks",
+    "busy": "Attacking…",
+    "result": "All four refused ✓",
+    "plain": "Nothing moved.",
+    "recorded": "All four were refused when we recorded them.",
+    "tricks": {
+      "replay": "Using a signature a second time",
+      "otherContract": "Using a signature meant for another contract",
+      "otherChain": "Using a signature meant for another network",
+      "expired": "Using an expired signature"
+    },
+    "blocked": "Refused ✓"
+  },
+  "s5": {
+    "title": "Add it to your contract",
+    "text": "One inheritance and one modifier. Your function gains nonce, deadline and pqSig arguments, and callers sign with ML-DSA-87. About 183,000 extra gas per call.",
+    "snippet": "pragma solidity ^0.8.24;\nimport {OnlyPQ} from \"./PQGuard.sol\"; // from Sera Bolt\n\ncontract Vault is OnlyPQ {\n    address public immutable guardian = msg.sender;\n\n    function withdraw(address payable to, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata pqSig)\n        external onlyPQ(guardian, keccak256(abi.encode(to, amount)), nonce, deadline, pqSig)\n    {\n        // your withdrawal logic\n    }\n}",
+    "button": "Copy the snippet",
+    "copied": "Copied ✓",
+    "copyFailed": "Couldn't copy. Select the text and copy it.",
+    "note": "The signer must come from your contract's own state, and every argument that matters goes into the hash."
+  },
+  "free": {
+    "heading": "Free play",
+    "intro": "Every attack with its named error, simulations and real sends, the retrofit diffs and the recorded runs.",
+    "back": "Back to the story",
+    "windows": "QoreX's automatic windows are scoped and close after one transaction."
+  },
+  "landing": {
+    "nav": "Try the demo",
+    "primary": "Try the live attacks, no wallet →",
+    "secondary": "View the code",
+    "closing": "Open the demo, no wallet →"
+  }
+}

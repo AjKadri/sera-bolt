@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#faf9f6">
-<title>Sera Bolt live attacks</title>
+<link rel="icon" href="data:,">
+<title>Sera Bolt demo</title>
 <link rel="stylesheet" href="/style.css">
 <style>
   header .hero{padding:12px 0 36px;max-width:640px;margin:0 auto;text-align:center}
@@ -24,41 +25,44 @@
   .diff{border:1px solid var(--line);border-radius:12px;max-height:360px;margin-top:8px}
   @media (max-width:640px){.actions button{flex:1 1 100%}.head button{flex:1 1 40%}}
 
-  .flow{max-width:760px;padding-top:8px}
-  .flow h1{font-size:clamp(2rem,7vw,3rem);margin:8px 0 10px}
-  .progress{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:24px 0 8px;position:sticky;top:0;background:var(--bg);z-index:3;padding-block:10px}
-  .progress li{display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--line);padding-top:8px;color:var(--muted);font-size:.84rem;line-height:1.3;min-width:0}
-  .progress b{font:800 1.1rem Display,sans-serif}
+
+  header .wrap,.story{max-width:760px}
+  .story{padding-bottom:24px}
+  .story h1{font-size:clamp(1.9rem,5.5vw,2.9rem);margin:8px 0 10px}
+  .progress{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0;margin:20px 0}
+  .progress li{display:flex;flex-direction:column;gap:2px;border-top:4px solid var(--line);padding-top:8px;color:var(--muted);font-size:.8rem;line-height:1.25;min-width:0}
+  .progress b{font:800 1rem Display,sans-serif}
   .progress li.now{border-color:var(--amber);color:var(--ink)}
   .progress li.done{border-color:var(--green);color:var(--ink)}
-  .progress li.done b::after{content:" ✓";color:var(--green)}
-  .stepcard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(20px,4vw,32px);margin:18px 0;scroll-margin-top:84px;transition:opacity .4s}
-  .stepcard h2{font-size:clamp(1.5rem,5vw,2rem)}
-  .stepcard p{font-size:1.05rem}
-  .stepcard.locked{opacity:.5;box-shadow:none}
-  .steptag{margin:0 0 6px;font-weight:700;color:var(--link);font-size:.85rem!important}
-  .lockhint{display:none;color:var(--muted);font-size:.9rem!important;margin:8px 0 0}
-  .locked .lockhint{display:block}
-  .verdict{border-radius:18px;padding:22px;margin-top:18px;color:#fff;text-align:center;overflow-wrap:anywhere}
-  .verdict.bad{background:var(--red)}.verdict.ok{background:var(--green)}
-  .verdict .big{display:block;font:800 clamp(2.4rem,11vw,4rem)/1.05 Display,sans-serif;letter-spacing:-.03em}
-  .verdict p{margin:8px 0 0}
-  .verdict a{color:#fff}
-  .verdict .bolt{width:72px;height:72px;margin:0 auto 6px;display:block}
-  .verdict .bolt .bar{animation-duration:.8s;animation-delay:.25s}
-  .pending{color:var(--muted);margin-top:16px}
-  .results{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .results li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0;font-size:.92rem;overflow-wrap:anywhere;transition:background .3s,border-color .3s}
-  .results li strong{display:block;margin-bottom:4px;line-height:1.35}
-  .results li small{display:block;color:var(--muted);font-size:.8rem}
-  .results li.done{background:var(--green-soft);border-color:var(--green-soft)}
-  .results li.done .state{color:var(--green);font-weight:700}
-  .tally{font:800 1.5rem Display,sans-serif;color:var(--green);margin:14px 0 0}
-  #dev{margin:36px 0;border-top:1px solid var(--line);padding-top:8px}
-  #dev>summary{font:800 1.2rem Display,sans-serif;padding:14px 0}
-  #dev section{padding:28px 0}
+  .stepcard{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(20px,4vw,36px);min-width:0}
+  .stepcard h2{font-size:clamp(1.5rem,4.6vw,2.2rem)}
+  .stepcard h2:focus{outline:none}
+  .stepcard>p{font-size:1.05rem}
+  .steptag{margin:0 0 8px;font-weight:700;color:var(--link);font-size:.85rem!important}
+  .act{margin-top:8px}
+  .error{color:var(--red);font-weight:600}
+  .verdict{border-radius:18px;padding:24px 20px;margin-top:18px;text-align:center;color:#fff;overflow-wrap:anywhere}
+  .verdict.bad{background:var(--red)}.verdict.ok{background:var(--green)}.verdict.neutral{background:var(--soft);color:var(--ink)}
+  .verdict .big{display:block;font:800 clamp(1.8rem,8vw,3.2rem)/1.08 Display,sans-serif;letter-spacing:-.02em}
+  .verdict p{margin:10px 0 0;font-size:1.05rem}
+  .verdict .bolt{width:68px;height:68px;margin:0 auto 6px;display:block}
+  .verdict .bolt .bar{animation-duration:.6s;animation-delay:.2s}
+  .tricks{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+  .tricks li{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--green-soft);border-radius:12px;padding:10px 14px}
+  .tricks li:nth-child(2){animation-delay:.12s}.tricks li:nth-child(3){animation-delay:.24s}.tricks li:nth-child(4){animation-delay:.36s}
+  .tricks strong{color:var(--green);white-space:nowrap}
+  .tech{margin-top:12px}
+  .tech summary{font-weight:600;color:var(--link)}
+  .tech ul{padding-left:18px;font-size:.9rem;margin:6px 0}
+  .tech li{margin:6px 0;overflow-wrap:anywhere}
+  .foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+  .lockhint{margin:0;flex:1 1 200px}
+  .storylinks{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin-top:14px}
+  .snippet{background:#17171a;color:#ecebe6;border-radius:16px;padding:18px;font-size:.84rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+  .snippet mark{background:var(--amber);color:var(--ink);border-radius:5px;padding:1px 4px;font-weight:700}
+  #free section{padding:28px 0}
   .head button{padding:10px 14px;min-height:46px;white-space:nowrap}
-  @media (max-width:640px){.stepcard>button{width:100%}.results{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:640px){.stepcard>button{width:100%}.progress li span{font-size:.72rem}}
 </style>
 </head>
 <body>
@@ -72,50 +76,25 @@
 </header>
 
 <main>
-  <div class="wrap flow">
-    <h1>See the mistake, then the fix.</h1>
-    <p class="muted">Three steps on QoreChain testnet. No wallet: this server plays the attacker. Synthetic funds only.</p>
-
-    <div class="guided">
-    <ol class="progress" id="progress" aria-label="Progress">
-      <li class="now" aria-current="step"><b>1</b><span>The mistake</span></li>
-      <li><b>2</b><span>The same attack</span></li>
-      <li><b>3</b><span>Everything else</span></li>
-    </ol>
-
-    <section class="stepcard" id="step1">
-      <p class="steptag">Step 1</p>
-      <h2>Meet the mistake</h2>
-      <p>This vault uses post-quantum signatures, but trusts a key the caller sends.</p>
-      <button class="primary" id="g1">Drain it</button>
-      <div class="result" id="g1-out" aria-live="polite"></div>
-    </section>
-
-    <section class="stepcard locked" id="step2">
-      <p class="steptag">Step 2</p>
-      <h2>Same attack, Sera Bolt vault</h2>
-      <p>The attacker signs with their own key again.</p>
-      <button class="primary" id="g2" disabled>Try the same attack</button>
-      <p class="lockhint">Unlocks after step 1.</p>
-      <div class="result" id="g2-out" aria-live="polite"></div>
-    </section>
-
-    <section class="stepcard locked" id="step3">
-      <p class="steptag">Step 3</p>
-      <h2>Throw everything at it</h2>
-      <p>Eight other ways to get past the guard.</p>
-      <button class="primary" id="g3" disabled>Run 8 more attacks</button>
-      <p class="lockhint">Unlocks after step 2.</p>
-      <p class="tally" id="g3-tally" aria-live="polite"></p>
-      <ul class="results" id="g3-out"></ul>
-      <p class="muted" id="g3-note" hidden>Refused calls are mined and reverted (EVM receipt status 0x0). The explorer's "Status" line can still read "success", because it shows the outer transaction.</p>
-    </section>
-    <p><button class="tertiary" id="restart" hidden>Start again</button></p>
+  <div class="wrap story" id="story">
+    <h1 data-t="page.heading"></h1>
+    <p class="muted" data-t="page.intro"></p>
+    <ol class="progress" id="progress" aria-label="Progress"></ol>
+    <section class="stepcard" id="s1" hidden></section>
+    <section class="stepcard" id="s2" hidden></section>
+    <section class="stepcard" id="s3" hidden></section>
+    <section class="stepcard" id="s4" hidden></section>
+    <section class="stepcard" id="s5" hidden></section>
+    <div class="storylinks">
+      <button type="button" class="tertiary" id="restart" data-t="common.restart"></button>
+      <a class="btn tertiary" href="#free" data-t="common.freePlay"></a>
     </div>
+  </div>
 
-    <details id="dev">
-      <summary>Details for developers</summary>
-      <p class="muted">Every attack with its named error, simulations and real sends, the retrofit diffs and the recorded runs.</p>
+  <div class="wrap" id="free" hidden>
+    <h1 data-t="free.heading"></h1>
+    <p class="muted" data-t="free.intro"></p>
+    <p><a class="btn" href="#story" data-t="free.back"></a></p>
       <div class="notice-card" id="live" aria-live="polite">
         <div class="icon">⚡</div>
         <div><strong>Waiting for an attack</strong><small>Press a button and watch what the chain says.</small></div>
@@ -143,7 +122,7 @@
         <span id="score" aria-live="polite"></span>
       </div>
       <div id="rows"></div>
-      <p class="muted">Refused calls are mined and reverted (EVM receipt status 0x0). The explorer's "Status" line can still read "success", because it shows the outer transaction.</p>
+      <p class="muted">Refused calls are mined and reverted (EVM receipt status 0x0). The explorer may still show 'success' for them; we've reported this (qorechain-explorer #1).</p>
     </section>
 
     <div class="stats">
@@ -165,8 +144,8 @@
       <h2>Recorded runs</h2>
       <ul id="recorded"></ul>
     </section>
-    </details>
-
+  </div>
+  <div class="wrap">
     <footer>
       <div class="footlinks"><a href="/">How it works</a><a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">Source, tests and limits on GitHub</a></div>
       <p>Testnet only, synthetic funds.</p>
@@ -174,6 +153,12 @@
   </div>
 </main>
 <script>
+const T = __COPY__;
+const NOTE = "Refused calls are mined and reverted (EVM receipt status 0x0). The explorer may still show 'success' for them; we've reported this (qorechain-explorer #1).";
+// Real transactions from the recorded run, for when sending is not possible.
+const RECORDED = __RECORDED__;
+document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = e.dataset.t.split(".").reduce((o, k) => o[k], T); });
+
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const txLink = (hash, label) => {
@@ -259,7 +244,7 @@ async function send(rows, path, body) {
   catch (e) { rows.forEach((r) => failed(r, e.message)); }
 }
 function card(row) {
-  const box = el("div", "row"), head = el("div", "head"), sim = el("button", "", "Try"), snd = el("button", "", "Send on chain");
+  const box = el("div", "row"), head = el("div", "head"), sim = el("button", "", "Simulate"), snd = el("button", "", "Send on chain");
   sim.onclick = () => simulate(row);
   snd.onclick = async () => { snd.disabled = true; await send([row], "/api/send", { id: row.id }); snd.disabled = false; };
   head.append(el("span", "title", row.title), sim, snd);
@@ -275,7 +260,7 @@ fetch("/api/matrix").then((r) => r.json()).then((d) => {
   const recorded = [
     ["Before vault drained by the attacker's own key", d.recorded.before],
     ["Owner's genuine signature accepted (control)", d.recorded.legit],
-    ["ECDSA vault drained with a stolen key (requires a window the owner opened by hand; manual windows can't name specific contracts)", d.recorded.ecdsaBefore],
+    ["ECDSA vault drained with a stolen key (requires a window the owner opened by hand. " + T.free.windows + ")", d.recorded.ecdsaBefore],
     ["Guarded vault refusing the identical call", d.recorded.ecdsaAfter],
   ];
   for (const [label, hash] of recorded) {
@@ -306,10 +291,7 @@ fetch("/api/retrofits").then((r) => r.json()).then((list) => {
   }
   loadReceipts();
   // The page grows as it loads, so a link to #retrofits has to be applied again.
-  if (location.hash === "#retrofits") {
-    $("#dev").open = true;
-    setTimeout(() => $("#retrofits").closest("section").scrollIntoView(), 700);
-  }
+  if (location.hash === "#retrofits") setTimeout(() => $("#retrofits").closest("section").scrollIntoView(), 700);
 }).catch(() => {});
 function tally() {
   if (!data) return;
@@ -340,125 +322,176 @@ $("#drain").onclick = async (e) => {
   e.target.disabled = false;
 };
 
-// ---- the guided flow ----
-const NAMES = {
-  ecdsaOnly: "Signing with the old-style key only",
-  ownKey: "Signing with the attacker's own post-quantum key",
-  unregistered: "A signer with no registered key",
-  noProof: "A key its owner never proved",
-  expired: "An out-of-date signature",
-  otherContract: "A signature meant for another contract",
-  otherChain: "A signature meant for another network",
-  replay: "Using a signature a second time",
-};
-const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-function line(...parts) { const p = el("p"); p.append(...parts); return p; }
-function verdictBox(kind, title, ...lines) {
+
+// ---- the story: five steps, real transactions only ----
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
+const num = (v) => String(+(+v).toFixed(4));
+const para = (text, cls) => el("p", cls, text);
+const steps = [1, 2, 3, 4, 5].map((n) => $("#s" + n));
+let current = 0;
+const done = [false, false, false, false, true];
+
+function button(label, tier, onclick) {
+  const b = el("button", tier, label);
+  b.type = "button";
+  if (onclick) b.onclick = onclick;
+  return b;
+}
+function busy(b, on, label) {
+  b.disabled = on;
+  b.toggleAttribute("aria-busy", on);
+  if (on) b.setAttribute("aria-busy", "true");
+  b.textContent = label;
+}
+function show_step(i, focus) {
+  current = i;
+  steps.forEach((s, k) => { s.hidden = k !== i; });
+  [...$("#progress").children].forEach((li, k) => {
+    li.className = k === i ? "now" : done[k] && k < i ? "done" : "";
+    if (k === i) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+  });
+  if (focus) { steps[i].querySelector("h2").focus({ preventScroll: true }); scrollTo(0, 0); }
+}
+function verdict_box(kind, title, plain) {
   const box = el("div", "verdict enter " + kind);
   if (kind === "ok") box.append(icon(true));
-  box.append(el("span", "big", title), ...lines);
+  box.append(el("strong", "big", title), para(plain));
   return box;
 }
-const recordedLine = (hash) => line("Recorded run: ", txLink(hash, short(hash)));
-function progress(done) {
-  [...$("#progress").children].forEach((li, i) => {
-    li.className = i < done ? "done" : i === done ? "now" : "";
-    li.toggleAttribute("aria-current", i === done);
-  });
-}
-function unlock(n) {
-  progress(n - 1);
-  $("#step" + n).classList.remove("locked");
-  $("#g" + n).disabled = false;
-  $("#step" + n).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
-}
-async function ready() { for (let i = 0; i < 100 && !data; i++) await pause(100); return !!data; }
-
-$("#g1").onclick = async () => {
-  const out = $("#g1-out");
-  $("#g1").disabled = true;
-  out.replaceChildren(el("p", "pending", "Sending a real transaction…"));
-  if (!(await ready())) { out.replaceChildren(el("p", "pending", "Couldn't load the demo. Reload the page.")); $("#g1").disabled = false; return; }
-  try {
-    const r = await api("/api/drain-before");
-    if (r.status !== "success") throw new Error("The drain didn't go through.");
-    out.replaceChildren(verdictBox("bad", "Drained ✗",
-      line("The attacker's own key emptied the vault: " + r.balanceBefore + " → " + r.balanceAfter + " QOR."),
-      line("Transaction ", txLink(r.hash, short(r.hash)))));
-  } catch (e) {
-    out.replaceChildren(verdictBox("bad", "Drained ✗",
-      line(e.message + " Here is the run we recorded: the vault went from 1 to 0 QOR."), recordedLine(data.recorded.before)));
-  }
-  unlock(2);
-};
-
-$("#g2").onclick = async () => {
-  const out = $("#g2-out"), row = data.rows.find((r) => r.group === "primary");
-  const why = () => line("Why: the key came from the chain's registry, not the caller.");
-  $("#g2").disabled = true;
-  out.replaceChildren(el("p", "pending", "Sending the same kind of attack…"));
-  try {
-    const r = (await api("/api/send", { id: row.id })).results[0];
-    if (r.status !== "reverted" || r.result !== row.expected) throw new Error("Unexpected answer: " + r.result + ".");
-    out.replaceChildren(verdictBox("ok", "Blocked ✓", why(),
-      line("Transaction ", txLink(r.hash, short(r.hash)), " · reverted (status 0x0) · " + r.result)));
-  } catch (e) {
-    try {
-      const sim = await api("/api/simulate", { id: row.id });
-      if (sim.result !== row.expected) throw e;
-      out.replaceChildren(verdictBox("ok", "Blocked ✓", why(),
-        line("Simulated just now, nothing mined (" + e.message + ") · " + sim.result), recordedLine(row.recorded)));
-    } catch (_) {
-      out.replaceChildren(el("p", "pending", e.message + " Please try again."), recordedLine(row.recorded));
-      $("#g2").disabled = false;
-      return;
-    }
-  }
-  unlock(3);
-};
-
-$("#g3").onclick = async () => {
-  const rows = data.rows.filter((r) => r.group !== "primary"), list = $("#g3-out"), tally = $("#g3-tally");
-  $("#g3").disabled = true;
-  const tiles = rows.map((r) => {
+/** Technical details, closed until asked for. */
+function details(entries, note) {
+  const d = el("details", "tech"), ul = el("ul");
+  d.append(el("summary", "", T.common.details), ul);
+  for (const e of entries) {
     const li = el("li");
-    li.append(el("strong", "", NAMES[r.id] || r.title), el("span", "state", "Waiting…"), el("small"));
-    return li;
-  });
-  list.replaceChildren(...tiles);
-  tally.textContent = "";
-  let sent = null, why = "";
-  try { sent = (await api("/api/send-all", { ids: rows.map((r) => r.id) })).results; }
-  catch (e) { why = e.message; }
-  let blocked = 0;
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i], li = tiles[i], state = li.querySelector(".state"), small = li.querySelector("small");
-    const mined = sent && sent.find((r) => r.id === row.id);
-    if (mined && mined.status === "reverted" && mined.result === row.expected) {
-      small.replaceChildren(mined.result + " · reverted (0x0) · ", txLink(mined.hash, short(mined.hash)));
-    } else {
-      let result = null;
-      try { result = (await api("/api/simulate", { id: row.id })).result; } catch (_) {}
-      if (result !== row.expected) {
-        state.textContent = "Couldn't check just now";
-        small.replaceChildren("Recorded run: ", txLink(row.recorded, short(row.recorded)));
-        continue;
-      }
-      small.replaceChildren(result + " · simulated, nothing mined · recorded ", txLink(row.recorded, short(row.recorded)));
-    }
-    blocked++;
-    li.classList.add("done", "enter");
-    state.textContent = "Blocked ✓";
-    tally.textContent = blocked + " of " + rows.length + " blocked";
-    await pause(350);
+    li.append(e.label + ": ", txLink(e.hash, short(e.hash)));
+    if (e.extra) li.append(" · " + e.extra);
+    ul.append(li);
   }
-  if (why) tally.textContent += " (simulated: " + why + ")";
-  $("#g3-note").hidden = false;
-  if (blocked === rows.length) progress(3); else $("#g3").disabled = false;
-  $("#restart").hidden = false;
-};
+  if (note) d.append(para(NOTE, "muted"));
+  return d;
+}
+function finish(i, nodes) {
+  done[i] = true;
+  const s = steps[i];
+  s.querySelector(".out").replaceChildren(...nodes);
+  s.querySelector(".act").hidden = true;
+  const next = s.querySelector(".next");
+  next.disabled = false;
+  s.querySelector(".lockhint").hidden = true;
+  const box = s.querySelector(".verdict");
+  if (box) box.scrollIntoView({ block: "nearest" });
+}
+/** If sending fails, offer the recorded transactions: also real, and labelled. */
+function offer_recorded(i, message, recorded) {
+  const out = steps[i].querySelector(".out");
+  const show = button(T.common.showRecorded, "tertiary", () => {
+    const r = recorded();
+    finish(i, [verdict_box(r.kind, r.title, r.plain), para(T.common.recorded, "muted"), details(r.entries, r.note)]);
+  });
+  out.replaceChildren(para(fill(T.common.failed, { error: message.replace(/ Simulation (still )?works.*$/, "") }), "error"), show);
+}
+function act(i, config, run, recorded) {
+  const b = steps[i].querySelector(".act");
+  b.onclick = async () => {
+    busy(b, true, config.busy);
+    steps[i].querySelector(".out").replaceChildren(para(T.common.sending, "muted"));
+    try {
+      for (let k = 0; k < 100 && !data; k++) await new Promise((r) => setTimeout(r, 100));
+      if (!data) throw new Error(T.common.loading);
+      finish(i, await run());
+    } catch (e) {
+      offer_recorded(i, e.message, recorded);
+    }
+    busy(b, false, config.button);
+  };
+}
+const vaults = () => fetch("/api/vaults").then((r) => { if (!r.ok) throw new Error("balance unavailable"); return r.json(); });
+const primary = () => data.rows.find((r) => r.group === "primary");
 
-$("#restart").onclick = () => location.assign("/demo");
+function build_story() {
+  $("#progress").replaceChildren(...T.page.steps.map((label, i) => { const li = el("li"); li.append(el("b", "", String(i + 1)), el("span", "", label)); return li; }));
+  steps.forEach((s, i) => {
+    const c = T["s" + (i + 1)];
+    const h = el("h2", "", c.title); h.tabIndex = -1;
+    const nodes = [para(fill(T.common.stepOf, { n: i + 1 }), "steptag"), h, para(c.text)];
+    if (i < 4) {
+      const next = button(T.common.next, "next", () => show_step(i + 1, true));
+      next.disabled = true;
+      const foot = el("div", "foot"); foot.append(next, para(T.common.locked, "lockhint muted"));
+      nodes.push(button(c.button, "primary act"), el("div", "out"), foot);
+    } else {
+      const pre = el("pre", "snippet"), code = el("code");
+      c.snippet.split("\n").forEach((line, k) => {
+        if (k) code.append("\n");
+        line.split(/(is OnlyPQ|onlyPQ\()/).forEach((part) => code.append(/^(is OnlyPQ|onlyPQ\()$/.test(part) ? el("mark", "", part) : part));
+      });
+      pre.append(code);
+      const copy = button(c.button, "primary", async () => {
+        try { await navigator.clipboard.writeText(c.snippet); copy.textContent = c.copied; }
+        catch (_) { copy.textContent = c.copyFailed; }
+        setTimeout(() => { copy.textContent = c.button; }, 2500);
+      });
+      const foot = el("div", "foot");
+      const free = el("a", "btn tertiary", T.common.freePlay); free.href = "#free";
+      const repo = el("a", "btn tertiary", T.common.code); repo.href = "https://github.com/AjKadri/sera-bolt"; repo.rel = "noreferrer";
+      foot.append(button(T.common.restart, "", () => location.assign("/demo")), free, repo);
+      nodes.push(pre, copy, para(c.note, "muted"), foot);
+    }
+    s.replaceChildren(...nodes);
+  });
+
+  act(0, T.s1, async () => {
+    const r = await api("/api/fund-before");
+    if (r.status !== "success") throw new Error("The deposit did not go through.");
+    return [verdict_box("neutral", T.s1.result, fill(T.s1.plain, { balance: num(r.balance) })),
+      details([{ label: "Deposit", hash: r.hash, extra: receiptText(r.status) }])];
+  }, () => ({ kind: "neutral", title: T.s1.result, plain: T.s1.recorded, entries: [{ label: "Deployment with funds", hash: RECORDED.fund }] }));
+
+  act(1, T.s2, async () => {
+    const r = await api("/api/drain-before");
+    if (r.status !== "success") throw new Error("The drain did not go through.");
+    return [verdict_box("bad", T.s2.result, fill(T.s2.plain, { amount: num(r.balanceBefore) })),
+      details([{ label: "Drain", hash: r.hash, extra: receiptText(r.status) + " · balance " + num(r.balanceBefore) + " → " + num(r.balanceAfter) + " QOR" }])];
+  }, () => ({ kind: "bad", title: T.s2.result, plain: T.s2.recorded, entries: [{ label: "Drain", hash: data.recorded.before }] }));
+
+  act(2, T.s3, async () => {
+    const row = primary();
+    const r = (await api("/api/send", { id: row.id })).results[0];
+    if (r.status !== "reverted" || r.result !== row.expected) throw new Error("Unexpected answer: " + r.result);
+    const balance = (await vaults()).guarded;
+    return [verdict_box("ok", T.s3.result, fill(T.s3.plain, { balance: num(balance) })),
+      details([{ label: "Refused call", hash: r.hash, extra: receiptText(r.status) + " · " + r.result }], true)];
+  }, () => ({ kind: "ok", title: T.s3.result, plain: T.s3.recorded, entries: [{ label: "Refused call", hash: primary().recorded }], note: true }));
+
+  const tricks = Object.keys(T.s4.tricks);
+  const trickList = (refused) => {
+    const ul = el("ul", "tricks");
+    for (const id of tricks) { const li = el("li", "enter"); li.append(el("span", "", T.s4.tricks[id]), el("strong", "", refused)); ul.append(li); }
+    return ul;
+  };
+  act(3, T.s4, async () => {
+    const results = (await api("/api/send-all", { ids: tricks })).results;
+    const entries = tricks.map((id) => {
+      const r = results.find((x) => x.id === id), row = data.rows.find((x) => x.id === id);
+      if (!r || r.status !== "reverted" || r.result !== row.expected) throw new Error("Unexpected answer for " + id);
+      return { label: T.s4.tricks[id], hash: r.hash, extra: receiptText(r.status) + " · " + r.result };
+    });
+    return [verdict_box("ok", T.s4.result, T.s4.plain), trickList(T.s4.blocked), details(entries, true)];
+  }, () => ({ kind: "ok", title: T.s4.result, plain: T.s4.recorded, note: true,
+    entries: tricks.map((id) => ({ label: T.s4.tricks[id], hash: data.rows.find((x) => x.id === id).recorded })) }));
+
+  show_step(0, false);
+}
+function view() {
+  const free = location.hash === "#free" || location.hash === "#retrofits";
+  $("#story").hidden = free;
+  $("#free").hidden = !free;
+}
+addEventListener("hashchange", () => { view(); if (location.hash === "#free") scrollTo(0, 0); });
+build_story();
+view();
+document.querySelector("#restart").onclick = () => location.assign("/demo");
 </script>
 
 </body>

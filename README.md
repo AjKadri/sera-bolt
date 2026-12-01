@@ -257,8 +257,8 @@ two precompiles are stood in by mocks, because Foundry's EVM does not have them
 ## The live page
 
 [serabolt.ajkadri.dev](https://serabolt.ajkadri.dev) explains the guard, and
-[/demo](https://serabolt.ajkadri.dev/demo) walks through them in three steps
-against the deployed contracts (details for developers underneath), as free simulations or as mined transactions, and shows
+[/demo](https://serabolt.ajkadri.dev/demo) walks through them in five steps
+against the deployed contracts (a free-play view holds the details), as free simulations or as mined transactions, and shows
 each receipt status read from the chain. The server ([site/](site)) holds only
 the attacker's testnet key; the refused calls are signed in advance, so the
 owner's keys are never on it. Sending is rate limited, with a kill switch. The

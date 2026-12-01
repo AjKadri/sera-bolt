@@ -233,7 +233,7 @@ Needs Node.js 20+ and Foundry.
 ```sh
 git submodule update --init
 npm install
-forge test                  # 60 tests
+forge test                  # 62 tests
 npm run test:without-guard  # the same attacks with the guard removed must fail
 ```
 

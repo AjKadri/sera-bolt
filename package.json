@@ -10,11 +10,16 @@
     "balances": "tsx --env-file=.env scripts/balances.ts",
     "build": "forge build",
     "spike": "forge build && tsx --env-file=.env scripts/spike.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "forge test",
+    "test:without-guard": "node scripts/without-guard.mjs",
+    "chain-checks": "forge build && tsx --env-file=.env scripts/chain-checks.ts",
+    "gas": "forge build && tsx --env-file=.env scripts/gas.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",
     "@qorechain/evm": "^0.14.0",
+    "@qorechain/pqc": "^0.2.3",
     "@qorechain/sdk": "^0.14.0",
     "viem": "^2.58.8"
   },

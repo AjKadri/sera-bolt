@@ -26,6 +26,11 @@ The signer signs `pqDigest(signer, selector, argsHash, value, nonce, deadline)`.
 Two rules for integrators: take `signer` from contract state or `msg.sender`,
 never from a free argument; and put every argument that matters into `argsHash`.
 
+Concretely, retrofitting a function is one inheritance plus one modifier; the
+function gains `nonce`, `deadline` and `pqSig` arguments and callers sign with
+ML-DSA-87. Each guarded call costs about **183,000 gas** more than the same call
+unguarded ([Gas](#gas)).
+
 ## What it handles
 
 | Pitfall | Refused with |
@@ -62,6 +67,23 @@ signature by the owner):
 | open, not listing the contract | zero address | `0xe109b7b248d5db3b10829f5dc8cc8cd275c1c8c3dfa7f7a2300704d7585b09aa` |
 | open, listing it, limited to 1 tx and 1 uqor | the owner | `0xed486f0de95ae05f54028d28a180dd92afcc0d78793e70ea65e7c7a449592352` |
 
+The window also stops counting for signatures once its transactions are used up.
+With a window of 1 transaction, limited to the probe (the shape QoreX documents
+for the window it opens per transaction):
+
+| When another account submits the owner's signature | Accepted | Tx hash |
+|---|---|---|
+| before the owner's one transaction | yes | `0xf499ee3b724e194ea93fa6f763d543dba9910297ef1151165f41fd92a64197e2` |
+| again, still before it | yes | `0xd9113150f9784efcb871115e1699f42a7c36290277553da9de1223006622e105` |
+| after it | no | `0xdf65d7e215f19b7f20269d032643b43922b0c3496b7c7c8feca4c8423dbdef87` |
+
+So the exposure depends on how the window was opened.
+[QoreX's per-transaction window](https://docs.qorechain.io/qorex/security-and-recovery#per-transaction-windows)
+is one transaction, about ten minutes, limited to the contracts called, which
+leaves little room: this is a strong default. A longer or wider window, such as
+one opened by hand for "any contract", leaves a stolen key more room. Data:
+[evidence/qorex-window.json](evidence/qorex-window.json).
+
 The docs describe this rule in
 [EVM window reference](https://docs.qorechain.io/developer-guide/evm-window-reference#permits).
 
@@ -89,8 +111,9 @@ limit both calls above report 400,000. Transaction hashes are in
 The guard reads the current key on every call and keeps no copy. The chain also
 refuses to return to a retired key (code 232, tx
 `321FDD1DA0E0945E0ADD13EF173F366F57F8919CFCD0C766D1981A64D744B890`). A contract
-that keeps its own list of revoked keys must remember every one, not just the
-last (a gap Rivet found and fixed in its registry).
+that keeps its own list of revoked keys should still remember every one, not just
+the last (a gap Rivet found and fixed in its registry). The test for this is
+defence in depth: the chain's rule already blocks the path today.
 
 ## Test
 

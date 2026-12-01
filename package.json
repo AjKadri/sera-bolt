@@ -14,7 +14,8 @@
     "test": "forge test",
     "test:without-guard": "node scripts/without-guard.mjs",
     "chain-checks": "forge build && tsx --env-file=.env scripts/chain-checks.ts",
-    "gas": "forge build && tsx --env-file=.env scripts/gas.ts"
+    "gas": "forge build && tsx --env-file=.env scripts/gas.ts",
+    "window-shape": "forge build && tsx --env-file=.env scripts/window-shape.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",

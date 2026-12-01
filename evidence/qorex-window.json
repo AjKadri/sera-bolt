@@ -1,0 +1,66 @@
+{
+  "probe": "0xf336cce8c58ed783df64c74de07a56965183fb33",
+  "windowTx": "7907930726091F2A8B5930089E1FF0621C165594E99FFB46C04821B548B78B56",
+  "shape": {
+    "blocks": 300,
+    "maxTxs": 1,
+    "maxValueUqor": 60000,
+    "allowedTargets": [
+      "0xf336cce8c58ed783df64c74de07a56965183fb33"
+    ]
+  },
+  "relayedBeforeOwnersTx": {
+    "tx": "0xf499ee3b724e194ea93fa6f763d543dba9910297ef1151165f41fd92a64197e2",
+    "block": "11061198",
+    "ownerAccepted": true,
+    "window": {
+      "live": true,
+      "usedTxs": "0",
+      "maxTxs": "1",
+      "expiryHeight": "11061493"
+    }
+  },
+  "relayedAgainBeforeOwnersTx": {
+    "tx": "0xd9113150f9784efcb871115e1699f42a7c36290277553da9de1223006622e105",
+    "block": "11061202",
+    "ownerAccepted": true,
+    "window": {
+      "live": true,
+      "usedTxs": "0",
+      "maxTxs": "1",
+      "expiryHeight": "11061493"
+    }
+  },
+  "ownersOneTransaction": {
+    "tx": "0xcb45e89df09380b4bd53ac38cd0eb30d7044390f7b4522bbd8709f182edb3551",
+    "block": "11061206",
+    "ownerAccepted": true,
+    "window": {
+      "live": false,
+      "usedTxs": "1",
+      "maxTxs": "1",
+      "expiryHeight": "11061493"
+    }
+  },
+  "relayedAfterOwnersTx": {
+    "tx": "0xdf65d7e215f19b7f20269d032643b43922b0c3496b7c7c8feca4c8423dbdef87",
+    "block": "11061210",
+    "ownerAccepted": false,
+    "window": {
+      "live": false,
+      "usedTxs": "1",
+      "maxTxs": "1",
+      "expiryHeight": "11061493"
+    }
+  },
+  "testnetSample": {
+    "read": "1 Dec 2026, public RPC tx_search for MsgOpenEVMWindow",
+    "note": "The chain does not record which wallet opened a window; these cannot be attributed to QoreX.",
+    "totalOpensOnTestnet": 8447,
+    "newestOpensFetched": 3000,
+    "singleTxBodiesRead": 250,
+    "scopedToTargets": 247,
+    "nativeOnly": 0,
+    "unscoped": 3
+  }
+}

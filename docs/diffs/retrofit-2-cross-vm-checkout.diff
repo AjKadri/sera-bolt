@@ -1,0 +1,75 @@
+--- contracts/examples/cross-vm-checkout/original/CrossVmCheckout.sol
++++ contracts/examples/cross-vm-checkout/CrossVmCheckoutPQ.sol
+@@ -1,11 +1,15 @@
+ // SPDX-License-Identifier: MIT
+ pragma solidity ^0.8.24;
+ 
++// Retrofit of CrossVmCheckout (original/CrossVmCheckout.sol), from
++// qorechain/build-before-qday (MIT header), using Sera Bolt. Adoption example:
++// only the shop owner's post-quantum key can place an order.
++import {OnlyPQ} from "../../PQGuard.sol";
++
+ /// @title CrossVmCheckout
+-/// @notice An EVM contract that writes a receipt into a QoreChain Native
+-/// (CosmWasm) contract in the same transaction, through the CrossVM bridge
+-/// precompile at 0x...0901. Both sides succeed together or fail together.
+-contract CrossVmCheckout {
++/// @notice An EVM /// @dev Sera Bolt retrofit: the owner's ML-DSA-87 signature authorises an order.
++/// A failed bridge or Native call reverts everything, the nonce included.
++contract CrossVmCheckoutPQ is OnlyPQ {
+     /// The CrossVM bridge precompile.
+     address public constant BRIDGE = 0x0000000000000000000000000000000000000901;
+     /// Target VM 1 = QoreChain Native (CosmWasm).
+@@ -14,6 +18,8 @@
+     /// The Native receipts contract (bech32 qor1...). It must be on the
+     /// bridge allowlist, which governance sets.
+     string public receipts;
++    /// The account whose registered ML-DSA-87 key authorises orders.
++    address public immutable owner;
+     /// Orders counted on the EVM side.
+     uint256 public orders;
+ 
+@@ -24,24 +30,39 @@
+     error BridgeCallFailed(bytes reason);
+     error BridgeNotActive();
+ 
+-    constructor(string memory receiptsContract) {
++    constructor(string memory receiptsContract, address owner_) {
+         receipts = receiptsContract;
++        owner = owner_;
+     }
+ 
+     /// One order: count it here, and record a receipt on the Native side.
+     /// With failAfter = true the EVM side fails AFTER the Native call
+     /// succeeded, to show that the Native receipt is undone too.
+-    function checkout(string calldata note, bool failAfter) external returns (bytes memory reply) {
++    function checkout(string calldata note, bool failAfter, uint256 nonce, uint256 deadline, bytes calldata pqSig)
++        external
++        onlyPQ(owner, keccak256(abi.encode(note, failAfter)), nonce, deadline, pqSig)
++        returns (bytes memory reply)
++    {
++        // The body moved to `_checkout`: with the guard's arguments added, one
++        // function no longer fits Solidity's stack ("stack too deep").
++        return _checkout(note, failAfter);
++    }
++
++    function _checkout(string calldata note, bool failAfter) private returns (bytes memory reply) {
+         _checkNote(bytes(note));
+         orders += 1;
+         reply = _callNative(bytes(string.concat('{"record":{"note":"', note, '"}}')));
+         if (failAfter) revert EvmSideFailed();
+-        emit Ordered(orders, msg.sender, note, reply);
++        // The buyer is the signer. `msg.sender` is now whoever relayed the call.
++        emit Ordered(orders, owner, note, reply);
+     }
+ 
+     /// The Native contract refuses this call. The EVM order count goes up
+     /// first, and is undone with the rest of the transaction.
+-    function checkoutNativeFails() external {
++    function checkoutNativeFails(uint256 nonce, uint256 deadline, bytes calldata pqSig)
++        external
++        onlyPQ(owner, bytes32(0), nonce, deadline, pqSig)
++    {
+         orders += 1;
+         _callNative(bytes('{"fail":{}}'));
+     }

@@ -1,0 +1,80 @@
+--- contracts/examples/pq-passport/original/PQAttestation.sol
++++ contracts/examples/pq-passport/PQAttestationPQ.sol
+@@ -1,6 +1,12 @@
+ // SPDX-License-Identifier: MIT
+ pragma solidity ^0.8.24;
+ 
++// Retrofit of PQAttestation (original/PQAttestation.sol) from
++// Klowor2002/pq-passport (MIT, Copyright (c) 2026 Klowor2002), using Sera Bolt.
++// Adoption example: the owner and assessor roles move from msg.sender to
++// ML-DSA-87 signatures. Anyone may submit them.
++import {OnlyPQ} from "../../PQGuard.sol";
++
+ /// @title PQAttestation — PQ Passport registry (QoreChain "Build Before Q-Day" Fest)
+ /// @notice Anchors Q-Day readiness attestations for QoreChain accounts and issues
+ ///         soulbound PQ Passport badges. An account is "Q-Day Ready" when an
+@@ -11,7 +17,8 @@
+ /// @dev Dependency-free by design. Badges are soulbound: there is deliberately
+ ///      no transfer function. Attestations expire after `ATTESTATION_TTL` so a
+ ///      passport reflects *current* protection, not a one-off registration.
+-contract PQAttestation {
++/// @dev Sera Bolt retrofit: owner and assessor actions need ML-DSA-87 signatures.
++contract PQAttestationPQ is OnlyPQ {
+     struct Attestation {
+         uint64 score; // 0..100, see the published rubric in README.md
+         uint64 issuedAt; // block.timestamp of the anchoring
+@@ -34,30 +41,30 @@
+     event AttestationRevoked(address indexed account);
+     event BadgeClaimed(address indexed account, uint256 badgeId);
+ 
+-    modifier onlyOwner() {
+-        require(msg.sender == owner, "PQ: not owner");
+-        _;
+-    }
+-
+-    modifier onlyAssessor() {
+-        require(msg.sender == assessor, "PQ: not assessor");
+-        _;
+-    }
+-
+     constructor(address assessor_) {
+         owner = msg.sender;
+         assessor = assessor_ != address(0) ? assessor_ : msg.sender;
+         emit AssessorUpdated(assessor);
+     }
+ 
+-    function setAssessor(address newAssessor) external onlyOwner {
++    function setAssessor(address newAssessor, uint256 nonce, uint256 deadline, bytes calldata pqSig)
++        external
++        onlyPQ(owner, keccak256(abi.encode(newAssessor)), nonce, deadline, pqSig)
++    {
+         require(newAssessor != address(0), "PQ: zero address");
+         assessor = newAssessor;
+         emit AssessorUpdated(newAssessor);
+     }
+ 
+     /// @notice Anchor (or refresh) the readiness attestation for an account.
+-    function attest(address account, uint64 score, bytes32 evidenceHash) external onlyAssessor {
++    function attest(
++        address account,
++        uint64 score,
++        bytes32 evidenceHash,
++        uint256 nonce,
++        uint256 deadline,
++        bytes calldata pqSig
++    ) external onlyPQ(assessor, keccak256(abi.encode(account, score, evidenceHash)), nonce, deadline, pqSig) {
+         require(account != address(0), "PQ: zero address");
+         require(score <= 100, "PQ: score > 100");
+         _attestations[account] = Attestation({
+@@ -69,7 +76,10 @@
+         emit Attested(account, score, evidenceHash);
+     }
+ 
+-    function revoke(address account) external onlyAssessor {
++    function revoke(address account, uint256 nonce, uint256 deadline, bytes calldata pqSig)
++        external
++        onlyPQ(assessor, keccak256(abi.encode(account)), nonce, deadline, pqSig)
++    {
+         _attestations[account].active = false;
+         emit AttestationRevoked(account);
+     }

@@ -2,6 +2,8 @@
 
 **Using post-quantum signatures isn't the same as being safe. Sera Bolt makes the safe way the default.**
 
+**Live attack matrix: https://serabolt.ajkadri.dev** (no wallet needed; testnet).
+
 A drop-in guard for QoreChain contracts. Inherit `OnlyPQ`, add `onlyPQ(...)`, and
 a function runs only with an ML-DSA-87 signature from the key its signer
 registered and proved on chain.
@@ -251,6 +253,22 @@ two precompiles are stood in by mocks, because Foundry's EVM does not have them
 | [Kit](test/Kit.t.sol) | the mocks answer like the testnet precompiles |
 
 `npm run a2` repeats the testnet run with the accounts in `.env`.
+
+## The live page
+
+[serabolt.ajkadri.dev](https://serabolt.ajkadri.dev) runs the attacks against
+the deployed contracts, as free simulations or as mined transactions, and shows
+each receipt status read from the chain. The server ([site/](site)) holds only
+the attacker's testnet key; the refused calls are signed in advance, so the
+owner's keys are never on it. Sending is rate limited, with a kill switch. The
+page's "before" vault is [CallerKeyVaultDemo](contracts/examples/caller-key-vault/CallerKeyVaultDemo.sol),
+the same flawed vault made refillable.
+
+```sh
+npm run site:fixtures   # sign the attacks and write site/fixtures.json
+npm run site:dev        # needs the ATTACKER_* keys in .env
+npm run site:build      # one bundled file in site/dist
+```
 
 ## Limits
 

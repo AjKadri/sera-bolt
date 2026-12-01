@@ -1,0 +1,32 @@
+[Unit]
+Description=Sera Bolt attack-matrix page (QoreChain testnet)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=serabolt
+Group=serabolt
+WorkingDirectory=/opt/sera-bolt
+# Attacker testnet keys only. Root-owned, mode 600: systemd reads it, the service user cannot.
+EnvironmentFile=/opt/sera-bolt/.env
+Environment=PORT=8847
+ExecStart=/usr/bin/node /opt/sera-bolt/server.mjs
+Restart=on-failure
+RestartSec=5
+
+MemoryMax=300M
+CPUQuota=50%
+TasksMax=64
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sera Bolt attack matrix</title>
+<style>
+  :root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1b1a17;--muted:#6b675e;--line:#e2ded4;--card:#fff;--good:#146c43;--bad:#b3261e;--accent:#1f4e8c}
+  @media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#ecebe6;--muted:#a19d93;--line:#2d2d31;--card:#1c1c1f;--good:#6fcf97;--bad:#ff8a80;--accent:#8ab4f8}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+  h1{font-size:2rem;margin:0 0 4px} h2{font-size:1.15rem;margin:36px 0 8px}
+  p{margin:8px 0} .muted{color:var(--muted);font-size:.92rem} a{color:var(--accent)}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:7px 14px;cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+  button:disabled{opacity:.5;cursor:default}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
+  .head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .title{font-weight:600;flex:1 1 260px}
+  .out{font-size:.9rem;margin-top:6px;overflow-wrap:anywhere}
+  .refused{color:var(--good);font-weight:600} .drained{color:var(--bad);font-weight:600}
+  code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.85em}
+  summary{cursor:pointer;font-weight:600}
+  .row pre{max-height:340px;overflow:auto;background:var(--bg)}
+  .row li{overflow-wrap:anywhere}
+  .add{color:var(--good)} .del{color:var(--bad)}
+  pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+  <h1>Sera Bolt</h1>
+  <p><strong>Using post-quantum signatures isn't the same as being safe. Sera Bolt makes the safe way the default.</strong></p>
+  <p class="muted">QoreChain testnet. No wallet needed: this server plays the attacker and pays the gas. Synthetic funds only.</p>
+  <p id="notice" class="muted"></p>
+
+  <h2>1. One mistake is enough</h2>
+  <p>This vault uses ML-DSA-87, but verifies against whatever public key the caller sends.</p>
+  <div class="row">
+    <div class="head"><span class="title">Before: drain it with the attacker's own key</span><button id="drain">Send on chain</button></div>
+    <div class="out" id="drain-out"></div>
+  </div>
+  <div id="primary"></div>
+
+  <h2>2. Attack the guarded vault</h2>
+  <p><button class="primary" id="simulate-all">Run all attacks (live simulation)</button>
+     <button id="send-all">Send all as real transactions</button></p>
+  <p class="muted">Simulation is an <code>eth_call</code> against the deployed contract: free and instant. "Send" mines a transaction and gives you its hash.</p>
+  <div id="rows"></div>
+  <p class="muted">Refused calls are mined and reverted (EVM receipt status 0x0). The explorer's "Status" line can still read "success", because it shows the outer transaction.</p>
+
+  <h2>Recorded runs</h2>
+  <ul id="recorded"></ul>
+
+  <h2>Three contracts retrofitted</h2>
+  <p class="muted">Each function gains <code>nonce</code>, <code>deadline</code> and <code>pqSig</code>; callers sign with ML-DSA-87. About 183,000 extra gas per guarded call.</p>
+  <div id="retrofits"></div>
+
+  <h2>The retrofit</h2>
+  <pre>contract Vault is OnlyPQ {
+    function withdraw(address payable to, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata pqSig)
+        external
+        onlyPQ(guardian, keccak256(abi.encode(to, amount)), nonce, deadline, pqSig)
+    { ... }
+}</pre>
+  <p class="muted">Source, diffs, tests and limits: <a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">github.com/AjKadri/sera-bolt</a></p>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const txLink = (hash, label) => {
+  const a = el("a", "", label || hash); a.href = "https://explore.qore.network/tx/" + hash + "?network=testnet"; a.target = "_blank"; a.rel = "noreferrer"; return a;
+};
+// The status of the EVM receipt, as read from the chain by this server.
+const receiptText = (status) => status === "reverted" ? "reverted (status 0x0)" : status === "success" ? "success (status 0x1)" : "not read";
+const receipts = {};
+function recordedLink(hash) {
+  const span = el("span");
+  const status = el("span", "receipt");
+  status.dataset.hash = hash;
+  status.textContent = receipts[hash] ? " · receipt: " + receiptText(receipts[hash]) : "";
+  span.append(txLink(hash, hash.slice(0, 18) + "…"), status);
+  return span;
+}
+function loadReceipts() {
+  fetch("/api/receipts").then((r) => r.ok ? r.json() : {}).then((j) => {
+    Object.assign(receipts, j);
+    document.querySelectorAll(".receipt").forEach((s) => { const v = receipts[s.dataset.hash]; if (v) s.textContent = " · receipt: " + receiptText(v); });
+  }).catch(() => {});
+}
+let data;
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({ error: "No answer from the server." }));
+  if (!r.ok) throw new Error(j.error || "Request failed.");
+  return j;
+}
+function show(id, parts) { const o = $("#out-" + id); o.replaceChildren(...parts); }
+function verdict(row, result, how) {
+  const ok = result === row.expected;
+  return el("span", ok ? "refused" : "drained", ok ? "Blocked ✓ attack refused (" + how + ")" : "Unexpected ✗ " + result);
+}
+function failed(row, error) {
+  show(row.id, [document.createTextNode(error + " Recorded run: "), recordedLink(row.recorded)]);
+}
+async function simulate(row) {
+  show(row.id, [document.createTextNode("Asking the chain…")]);
+  try { const r = await api("/api/simulate", { id: row.id }); show(row.id, [verdict(row, r.result, "simulated live, nothing mined"), document.createTextNode(" · " + r.result)]); }
+  catch (e) { failed(row, e.message); }
+}
+function mined(row, r) {
+  const how = r.status === "reverted" ? "reverted 0x0" : receiptText(r.status);
+  const ok = r.status === "reverted" ? r.result : "not reverted";
+  show(row.id, [verdict(row, ok, how), document.createTextNode(" · " + r.result + " · "), txLink(r.hash)]);
+}
+async function send(rows, path, body) {
+  rows.forEach((r) => show(r.id, [document.createTextNode("Sending…")]));
+  try { const j = await api(path, body); j.results.forEach((r) => mined(rows.find((x) => x.id === r.id), r)); }
+  catch (e) { rows.forEach((r) => failed(r, e.message)); }
+}
+function card(row) {
+  const box = el("div", "row"), head = el("div", "head"), sim = el("button", "", "Try"), snd = el("button", "", "Send on chain");
+  sim.onclick = () => simulate(row);
+  snd.onclick = async () => { snd.disabled = true; await send([row], "/api/send", { id: row.id }); snd.disabled = false; };
+  head.append(el("span", "title", row.title), sim, snd);
+  const out = el("div", "out"); out.id = "out-" + row.id;
+  out.textContent = "Expected: " + row.expected;
+  box.append(head, out);
+  return box;
+}
+fetch("/api/matrix").then((r) => r.json()).then((d) => {
+  data = d;
+  if (!d.live) $("#notice").textContent = "Live sending is switched off right now. Simulation and recorded runs still work.";
+  for (const row of d.rows) (row.group === "primary" ? $("#primary") : $("#rows")).append(card(row));
+  const recorded = [
+    ["Before vault drained by the attacker's own key", d.recorded.before],
+    ["Owner's genuine signature accepted (control)", d.recorded.legit],
+    ["ECDSA vault drained with a stolen key (requires a window the owner opened by hand; manual windows can't name specific contracts)", d.recorded.ecdsaBefore],
+    ["Guarded vault refusing the identical call", d.recorded.ecdsaAfter],
+  ];
+  for (const [label, hash] of recorded) {
+    const li = el("li"); li.append(document.createTextNode(label + ": "), recordedLink(hash)); $("#recorded").append(li);
+  }
+  loadReceipts();
+}).catch(() => { $("#notice").textContent = "Could not load the matrix."; });
+function diffBlock(text) {
+  const pre = el("pre");
+  for (const line of text.split("\n")) {
+    const cls = line.startsWith("+") && !line.startsWith("+++") ? "add" : line.startsWith("-") && !line.startsWith("---") ? "del" : "";
+    pre.append(el("span", cls, line || " "), document.createTextNode("\n"));
+  }
+  return pre;
+}
+fetch("/api/retrofits").then((r) => r.json()).then((list) => {
+  for (const item of list) {
+    const box = el("div", "row"), details = el("details"), ul = el("ul");
+    for (const t of item.txs) { const li = el("li"); li.append(document.createTextNode(t.label + ": "), recordedLink(t.hash)); ul.append(li); }
+    details.append(el("summary", "", "Show the diff"), diffBlock(item.diff));
+    box.append(el("div", "title", item.title), el("p", "muted", item.note), ul, details);
+    $("#retrofits").append(box);
+  }
+  loadReceipts();
+}).catch(() => {});
+$("#simulate-all").onclick = async (e) => { e.target.disabled = true; await Promise.all(data.rows.map(simulate)); e.target.disabled = false; };
+$("#send-all").onclick = async (e) => { e.target.disabled = true; await send(data.rows, "/api/send-all"); e.target.disabled = false; };
+$("#drain").onclick = async (e) => {
+  e.target.disabled = true;
+  const out = $("#drain-out"); out.textContent = "Refilling and draining…";
+  try {
+    const r = await api("/api/drain-before");
+    out.replaceChildren(el("span", "drained", r.status === "success" ? "Drained ✗ " + r.balanceBefore + " → " + r.balanceAfter + " QOR" : "The drain failed"), document.createTextNode(" · receipt: " + receiptText(r.status) + " · "), txLink(r.hash));
+  } catch (err) {
+    out.replaceChildren(document.createTextNode(err.message + " Recorded run: "), recordedLink(data.recorded.before));
+  }
+  e.target.disabled = false;
+};
+</script>
+</body>
+</html>

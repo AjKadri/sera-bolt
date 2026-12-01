@@ -16,7 +16,11 @@
     "chain-checks": "forge build && tsx --env-file=.env scripts/chain-checks.ts",
     "gas": "forge build && tsx --env-file=.env scripts/gas.ts",
     "window-shape": "forge build && tsx --env-file=.env scripts/window-shape.ts",
-    "a2": "forge build && tsx --env-file=.env scripts/a2.ts"
+    "a2": "forge build && tsx --env-file=.env scripts/a2.ts",
+    "site:fixtures": "forge build && tsx --env-file=.env scripts/site-fixtures.ts",
+    "site:dev": "tsx --env-file=.env site/server.ts",
+    "site:build": "sh site/build.sh",
+    "a5": "forge build && tsx --env-file=.env scripts/a5.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",
@@ -27,6 +31,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }

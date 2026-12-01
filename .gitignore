@@ -16,8 +16,16 @@ HANDOFF.md
 BUGS.local.md
 
 # Build output
+site/dist/
+site/KILL
 node_modules/
 out/
 cache/
 broadcast/
 .DS_Store
+
+# Local tooling
+.claude/
+
+# Audit drafts, until approved
+audits/drafts/

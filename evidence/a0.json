@@ -1,0 +1,46 @@
+{
+  "deployerRegisterTx": "9D5092D4EE27DDE0E58E184A3605D200FDF28F1E6A6CA3630015673A7BA5F8E2",
+  "femiRegisterTx": "4FF6F36C6BD0182C8EE2613361769B9346A8B80AFA3A7AC96D045F4D038901F1",
+  "windowTx": "F50D18BFB94D63C7702BD4FFBF2CA2CEE5234FE6E23C935477C2BD1A31760213",
+  "contract": "0x1bedfe614fe1941ee01bb537d67aee9e203c2da4",
+  "deployTx": "0x498b923f4b8fb5287878de809e8a7cbe6619a0dc6611bd131c936a722eb64957",
+  "deployBlock": "11057751",
+  "deployer": "0xAFB45D248105B54A22f7E06643Daf81182b3cEd2",
+  "femi": "0x34349ec7Ce6FdB3deb122fad157f72DAd641BF50",
+  "unregistered": "0xD3dB8C865bb1E34ea4FccFd2A75669C53FEaE513",
+  "keyStatus_femi": {
+    "ok": true,
+    "returnBytes": 2752,
+    "registered": true,
+    "algorithmId": 1,
+    "pubkeyBytes": 2592,
+    "pubkeyHash": "0x7e4a4917267c56001bcdbf99573babf6192ef751cc943eac1c8d3ff159c2d99f",
+    "possessionProven": true
+  },
+  "keyStatus_unregistered": {
+    "ok": true,
+    "returnBytes": 160,
+    "registered": false,
+    "algorithmId": 0,
+    "pubkeyBytes": 0,
+    "pubkeyHash": "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470",
+    "possessionProven": false
+  },
+  "control_wrongKeyAgainstFemi": "PQBadSignature(0x34349ec7Ce6FdB3deb122fad157f72DAd641BF50)",
+  "registeredPass": {
+    "tx": "0x9dcff0be98b22fc5e79420126e2e83f5d8e70e0a3a6ecc116e0068ed4708611f",
+    "status": "success",
+    "block": "11057755",
+    "gasUsed": "400000",
+    "simulated": "PASS",
+    "logs": 1
+  },
+  "unregisteredFail": {
+    "tx": "0x6c379332fee1e01bd098ef33a0782c4cab6d18d70721d035e5d8577ce190410b",
+    "status": "reverted",
+    "block": "11057759",
+    "gasUsed": "400000",
+    "simulated": "PQKeyNotRegistered(0xD3dB8C865bb1E34ea4FccFd2A75669C53FEaE513)",
+    "logs": 0
+  }
+}

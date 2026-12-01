@@ -17,7 +17,8 @@ import {
   type UnifiedAccount,
 } from "@qorechain/sdk";
 import { evmWindowStatus } from "@qorechain/evm";
-import { createPublicClient, createWalletClient, defineChain, http } from "viem";
+import { createPublicClient, createWalletClient, defineChain, http, type Abi, type Hex } from "viem";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { privateKeyToAccount } from "viem/accounts";
 
 const preset = getNetwork("testnet");
@@ -65,7 +66,7 @@ async function accountSequence(address: string) {
 type Messages = Parameters<EthNativeSigner["sign"]>[0]["messages"];
 
 /** Broadcast on the native lane; resolves with the tx hash once it is in a block. */
-async function broadcast(acc: UnifiedAccount, mode: "hybrid" | "classical", messages: Messages): Promise<string> {
+export async function broadcast(acc: UnifiedAccount, mode: "hybrid" | "classical", messages: Messages): Promise<string> {
   const { accountNumber, sequence } = await accountSequence(acc.cosmos);
   const signer = new EthNativeSigner(acc, { signMode: mode, rest: net.rest });
   const transport = await StargateClient.connect(net.rpc);
@@ -120,4 +121,21 @@ export async function openWindow(
     await sleep(1000);
   }
   throw new Error(`window tx ${hash} sent, but no live window after 30 s`);
+}
+
+/** Forge artifact: ABI and creation bytecode. */
+export function artifact(name: string): { abi: Abi; bytecode: Hex } {
+  const a = JSON.parse(readFileSync(`out/${name}.sol/${name}.json`, "utf8"));
+  return { abi: a.abi, bytecode: a.bytecode.object };
+}
+
+/** A small JSON record of public results (addresses, tx hashes). */
+export function evidenceFile(path: string) {
+  const data: Record<string, any> = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  const save = (patch: Record<string, unknown>) => {
+    Object.assign(data, patch);
+    mkdirSync("evidence", { recursive: true });
+    writeFileSync(path, JSON.stringify(data, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2) + "\n");
+  };
+  return { data, save };
 }

@@ -1,0 +1,40 @@
+{
+  "bench": "0x538a47392469bc7d525a74fc11493a54c6a26b71",
+  "benchDeployTx": "0x604a8293101d79ca7e026043f7e5d12dfc9204d963249b8c1541c03e7e79e899",
+  "minGasMultiplier": "0.500000000000000000",
+  "unguarded": {
+    "tx": "0xf4d2624806c42236ee0fbdd5a7d1d815e6a2889d81eaffec7f0751077520d058",
+    "calldataBytes": 36,
+    "estimateGas": "26569",
+    "gasLimit": "31882",
+    "gasUsed": "26569"
+  },
+  "guardedFirstUse": {
+    "tx": "0xe746620416c3ddaa3fc87416ace14f57d9000dd21d090df9de2bd737ee1b626d",
+    "calldataBytes": 4804,
+    "estimateGas": "226217",
+    "gasLimit": "271460",
+    "gasUsed": "226217"
+  },
+  "guarded": {
+    "tx": "0xf0e05b4f1b468a2f8cb4580ee21aeaf2194d36d894d5aaa921295b2ae7f0394e",
+    "calldataBytes": 4804,
+    "estimateGas": "209369",
+    "gasLimit": "251242",
+    "gasUsed": "209369"
+  },
+  "unguardedHighLimit": {
+    "tx": "0xc131b86b0cc608b58fade6d3c57388d25c6f0d7d5d147dd86d2d7b97036153a9",
+    "calldataBytes": 36,
+    "estimateGas": "26569",
+    "gasLimit": "800000",
+    "gasUsed": "400000"
+  },
+  "guardedHighLimit": {
+    "tx": "0x2532791d1eec9221c7dee60b3e33766b8ae6b78b8ca6ab303ccb6099356b516b",
+    "calldataBytes": 4804,
+    "estimateGas": "209213",
+    "gasLimit": "800000",
+    "gasUsed": "400000"
+  }
+}

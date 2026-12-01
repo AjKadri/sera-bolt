@@ -1,0 +1,43 @@
+{
+  "deployerWindowTx": "D3E77FB2BDD19C49D368E8EB3408C12035943BE104B2901EF32A68E70B9CE35A",
+  "probe": "0xf336cce8c58ed783df64c74de07a56965183fb33",
+  "probeDeployTx": "0xe7698798ee0f4826f0a1fd70f4bda53b506252c2f8b640a1c42a3987bae1d565",
+  "noPqcRecord": {
+    "tx": "0x47d875faeefcc953aa77a1000c14647e49813be47c88554c2e56e3a15316164c",
+    "signer": "0x113024eF9954582FDaC83941dc5A4297b023D75B",
+    "ethCall": "0x113024eF9954582FDaC83941dc5A4297b023D75B",
+    "mined": "0x113024eF9954582FDaC83941dc5A4297b023D75B",
+    "recovered": true
+  },
+  "femiNoWindow": {
+    "tx": "0xc5bbb22555a27bfcbefa0f9f7f879d08366a5f619e69d0cf4ee9c5cb03bd4ca6",
+    "signer": "0x34349ec7Ce6FdB3deb122fad157f72DAd641BF50",
+    "ethCall": "0x0000000000000000000000000000000000000000",
+    "mined": "0x0000000000000000000000000000000000000000",
+    "recovered": false
+  },
+  "femiWindowOtherTargetTx": "E43A6339B43569E3EB8752B28448FA89015FDA2003EBE4DA31BA7D7B06E0E576",
+  "femiWindowNotListingVerifier": {
+    "tx": "0xe109b7b248d5db3b10829f5dc8cc8cd275c1c8c3dfa7f7a2300704d7585b09aa",
+    "signer": "0x34349ec7Ce6FdB3deb122fad157f72DAd641BF50",
+    "ethCall": "0x0000000000000000000000000000000000000000",
+    "mined": "0x0000000000000000000000000000000000000000",
+    "recovered": false
+  },
+  "femiWindowProbeTx": "89D8F45E774A75BBC6311C2EB74FF169779F040181AA956DD59901CDA95858C8",
+  "femiWindowListingVerifier": {
+    "tx": "0xed486f0de95ae05f54028d28a180dd92afcc0d78793e70ea65e7c7a449592352",
+    "signer": "0x34349ec7Ce6FdB3deb122fad157f72DAd641BF50",
+    "ethCall": "0x34349ec7Ce6FdB3deb122fad157f72DAd641BF50",
+    "mined": "0x34349ec7Ce6FdB3deb122fad157f72DAd641BF50",
+    "recovered": true
+  },
+  "rotation": {
+    "account": "qor16c5g2tjrt4dcrdcg4n2y5p5hrv7kadchvyqwvd",
+    "fundTx": "0x9dee8043e5aa7db56e90a602a4531418e7b35dc2ef2c16e6a1f0eb5e61cbd42e",
+    "registerTx": "4A58F0504870F9C9B74F1DCA966F0806A3BB0BEF6807EFDEEF88014736D1A725",
+    "rotateToBTx": "7987300CBD9173DB01914BF5537AF5658A94183CB08E2A26A5851AEDABD308E4",
+    "rotateBackToA": "refused, code 232: this account used that PQC key before - rotate or migrate to a key it has never had (failed to execute message; message index: 0: an account may not return to a key it rotated or migrated away from; a rotation signed before would become valid again: PQC key was used by this account before)",
+    "rotateBackToATx": "321FDD1DA0E0945E0ADD13EF173F366F57F8919CFCD0C766D1981A64D744B890"
+  }
+}

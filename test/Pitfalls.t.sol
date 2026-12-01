@@ -49,8 +49,11 @@ contract NaiveNoDomain {
     }
 }
 
-/// Rivet's second finding: a registry that remembers only the current key lets a
-/// deactivated key return after rotating away and back.
+/// DEFENCE IN DEPTH. Rivet's second finding: a registry that remembers only the
+/// current key lets a deactivated key return after rotating away and back. On
+/// QoreChain this cannot happen today: the chain refuses to rotate back to a
+/// retired key (code 232, testnet tx 321FDD1DA0E0945E0ADD13EF173F366F57F8919CFCD0C766D1981A64D744B890).
+/// The mock allows it, to show what a contract-side key list must not rely on.
 contract NaiveKeyRegistry {
     mapping(address => bytes32) public current;
     mapping(address => bytes32) public deactivated;
@@ -105,7 +108,7 @@ contract PitfallsTest is PQTest {
         assertEq(a.paid() + b.paid(), 15, "one signature, three payments");
     }
 
-    function test_pitfall_deactivatedKeyReturnsAfterKeySwitch() public {
+    function test_pitfall_defenceInDepth_deactivatedKeyReturnsAfterKeySwitch() public {
         NaiveKeyRegistry reg = new NaiveKeyRegistry();
         vm.startPrank(femi);
         reg.register(); // key A

@@ -2,7 +2,7 @@
 // checks that every `test_attack_*` FAILS and every `test_ok_*` still passes.
 import { spawnSync } from "node:child_process";
 
-const run = spawnSync("forge", ["test", "--match-contract", "AttackMatrixTest|QDayVaultTest", "--json"], {
+const run = spawnSync("forge", ["test", "--match-contract", "AttackMatrixTest|QDayVaultTest|CallerKeyVaultTest", "--json"], {
   env: { ...process.env, SERA_UNGUARDED: "true" },
   encoding: "utf8",
   maxBuffer: 1 << 28,

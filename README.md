@@ -1,63 +1,94 @@
 # Sera Bolt
 
-**QoreChain protects your transactions. Sera Bolt protects the signatures your contracts trust.**
+**Using post-quantum signatures isn't the same as being safe. Sera Bolt makes the safe way the default.**
 
-A drop-in post-quantum guard for QoreChain contracts. Inherit `OnlyPQ`, add
-`onlyPQ(...)`, and a function runs only with an ML-DSA-87 signature from the key
-its owner registered on chain. Work in progress.
+A drop-in guard for QoreChain contracts. Inherit `OnlyPQ`, add `onlyPQ(...)`, and
+a function runs only with an ML-DSA-87 signature from the key its signer
+registered and proved on chain.
 
 **Testnet only** (`qorechain-diana`, EVM chain id 9800): the PQC precompiles are
 not active on mainnet.
 
-## Use it
+## One mistake is enough
 
-```solidity
-contract Vault is OnlyPQ {
-    function withdrawWithSig(address payable to, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata pqSig)
-        external
-        onlyPQ(owner, keccak256(abi.encode(to, amount)), nonce, deadline, pqSig)
-    {
-        _pay(to, amount);
-    }
-}
-```
+[CallerKeyVault](contracts/examples/caller-key-vault/CallerKeyVault.sol) uses
+ML-DSA-87, a nonce, a deadline and chain and contract binding. It makes one
+mistake: it verifies against a public key the caller supplies. The attacker signs
+with **their own** valid key, from their own account, and takes the money. No
+stolen key, no window of the owner's.
 
-The signer signs `pqDigest(signer, selector, argsHash, value, nonce, deadline)`.
-Two rules for integrators: take `signer` from contract state or `msg.sender`,
-never from a free argument; and put every argument that matters into `argsHash`.
+[The guarded version](contracts/examples/caller-key-vault/CallerKeyVaultGuarded.sol)
+takes the key from the chain's registry ([diff](docs/diffs/caller-key-vault.diff)).
 
-Concretely, retrofitting a function is one inheritance plus one modifier; the
-function gains `nonce`, `deadline` and `pqSig` arguments and callers sign with
-ML-DSA-87. Each guarded call costs about **183,000 gas** more than the same call
-unguarded ([Gas](#gas)).
+| On testnet, 1 Dec 2026 | Result | Tx hash |
+|---|---|---|
+| Before: attacker's own key | **drained**, 1 → 0 QOR | `0xe714446c33869af8de08fd2d8ea25bbd3739786906b49a7c74fcbcca211c4544` |
+| After: the identical calldata | refused, `PQBadSignature` | `0x22c4a50d2c19c3311f23b91d55e91559b428ca0dcf69c5040f83b8fa2d70eea9` |
+| After: attacker signs exactly what the guarded vault expects | refused, `PQBadSignature` | `0x389d99bfe506bde4da3a22aefeca84c0d990195eee190ae1f61ed0f705cd2b4d` |
 
-## What it handles
+Before `0x36f078a2874251af03c6dbb7e351f2aab4ee8468`, after `0xe0c5e09d0a32b02e2060428c7e45503b5f6cc3aa`.
 
-| Pitfall | Refused with |
-|---|---|
-| Public key supplied by the caller (an attacker's own key verifies) | key is read from the registry; `PQBadSignature` |
-| No key registered, or revoked | `PQKeyNotRegistered` |
-| Key registered without proof of possession | `PQNoPossessionProof` |
-| Not ML-DSA-87 | `PQWrongAlgorithm` |
-| Inactive precompile (success with empty data) | `PQPrecompileInactive` |
-| Precompile call fails | `PQPrecompileFailed` |
-| Replay | `PQReplay` |
-| Other contract, chain, function, arguments or QOR value | `PQBadSignature` |
-| Old signature after the key is rotated | `PQBadSignature` |
-| Expired signature | `PQExpired` |
-| Empty message (rejected by `pqcVerify` before block 10,654,800, reported by [Rivet](https://github.com/Megacollins/rivet)) | never sent: always 32 bytes |
+## Attack matrix on testnet
 
-## Why signatures need their own guard
+Against the official workshop `QDayVault` retrofitted with Sera Bolt
+([source](contracts/examples/qday-vault/QDayVaultPQ.sol),
+[diff](docs/diffs/retrofit-1-qday-vault.diff)), at `0xe3a872dd812eeb3890eb3e118636e2e165154591`. Every row is a
+mined transaction.
 
-QoreChain admits an EVM transaction only inside a window opened with the
-sender's post-quantum key. Since v3.2.8, `ecrecover` is gated too: for an account
-with a PQC key it succeeds only while **that account's** window admits the
-verifying contract.
+| Attack | Refused with | Tx hash |
+|---|---|---|
+| ECDSA signature only | `PQBadSignature` | `0x66e892762446d239d1bc778805cd8cb5f59a345d330c751ea43602f62cfc2119` |
+| Attacker's own valid ML-DSA key and signature | `PQBadSignature` | `0x99ac85454eb5dfe4811241284cf5591efbca759199102f589a07de6d333d4132` |
+| Signer with no registered key ¹ | `PQKeyNotRegistered` | `0xdaf21089e0f3f811b4f7fe66567cb3762ccb43714a90204e15d63557cf58b71b` |
+| Key registered without proof of possession ¹ | `PQNoPossessionProof` | `0xd50e8b28757b894f46f84ba3637311a25180ac48cc46c472ba3b909a8bf8295a` |
+| Expired signature | `PQExpired` | `0x485717e15ccb69cdb03d264774ad5db79459356c09c02484341a7f727fac83c7` |
+| Owner's signature for another contract | `PQBadSignature` | `0x878d360b9550d532ac2d392c5f8504199ce9f1e6d3d0acb39ef626c2629db9c3` |
+| Owner's signature for another chain (9801) | `PQBadSignature` | `0xf0c839e6c79171d87d188205d24b7463e00115fe9f35c6c31c54247f2f116ae0` |
+| Replay of a withdrawal that succeeded | `PQReplay` | `0x4feed569483b51003d89ef980162a4db488dbec5d70df35695f604ebd46487a2` |
+| *Control: the owner's signature, submitted by a relay* | *succeeds, 1 → 0.5 QOR* | `0xd45cf8c4defc7c8cb96888e89aa6e6e7e46176d3a471a270ae9cc27e72bc1ded` |
 
-That gate decides *when* an ECDSA signature is accepted, not *how strong* it is.
-Inside the window, the contract still trusts ECDSA alone, and whoever holds the
-key can sign and submit from their own account. The window's transaction and
-value limits do not bound it. Checked on testnet (probe contract
+¹ A second copy of the same vault whose guardian is such an account
+(`0xda3b1942cd74869f63d275fa504c34a2928f78f9`, `0x1bb4098266eba0ef501aab13309c83b93f13ce2b`).
+
+Contracts were deployed under an unscoped window (contract creation needs one).
+Every call afterwards, attacker's and relay's, went through a window whose
+`allowed_targets` lists only the six demo contracts.
+
+### Secondary row: a stolen ECDSA key
+
+**Requires a window Femi opened by hand (manual windows can't name specific
+contracts).** Femi opens one with QoreX's manual defaults, "any contract". The
+attacker signs an EIP-712 order with Femi's stolen ECDSA key and submits it from
+their own account.
+
+| | Result | Tx hash |
+|---|---|---|
+| [ECDSA vault](contracts/examples/qday-vault/QDayVaultECDSA.sol) | **drained**, 1 → 0 QOR | `0x9c8d6d2e1fa885408179c33aa65c4c42cd9d427d6c018e25a01fb7bbc570efa8` |
+| Retrofitted vault, identical calldata | refused, `PQBadSignature` | `0x1b4b7e7bcc0d342dde6c24443e7d1a327c01527e746fdd08296bfb26c93e5a58` |
+
+Addresses, windows and all hashes: [evidence/a2.json](evidence/a2.json).
+
+## What QoreChain already does
+
+QoreChain has strong chain-level defences, and Sera Bolt does not replace them:
+
+- **EVM windows.** An EVM transaction is admitted only inside a window opened with
+  the sender's post-quantum key.
+- **The `ecrecover` gate (v3.2.8).** For an account with a PQC key, `ecrecover`
+  succeeds only while that account's own window admits the verifying contract.
+  Without such a window, a stolen ECDSA key cannot forge a permit or order.
+- **QoreX's per-transaction windows.** For a dApp transaction, QoreX documents a
+  window for one transaction, about ten minutes,
+  [limited to the contracts called](https://docs.qorechain.io/qorex/security-and-recovery#per-transaction-windows).
+
+Sera Bolt covers a different layer: **mistakes inside the contract**. No window
+stops a contract that trusts a caller-supplied key, accepts an unproven key, reads
+an empty precompile answer as success, or lets a signature be replayed.
+
+For contracts that still rely on ECDSA signatures, the gate decides *when* a
+signature is accepted, not how strong it is. The measurements:
+
+Checked on testnet (probe contract
 `0xf336cce8c58ed783df64c74de07a56965183fb33`, a different account submitting a
 signature by the owner):
 
@@ -77,15 +108,49 @@ for the window it opens per transaction):
 | again, still before it | yes | `0xd9113150f9784efcb871115e1699f42a7c36290277553da9de1223006622e105` |
 | after it | no | `0xdf65d7e215f19b7f20269d032643b43922b0c3496b7c7c8feca4c8423dbdef87` |
 
-So the exposure depends on how the window was opened.
-[QoreX's per-transaction window](https://docs.qorechain.io/qorex/security-and-recovery#per-transaction-windows)
-is one transaction, about ten minutes, limited to the contracts called, which
-leaves little room: this is a strong default. A longer or wider window, such as
-one opened by hand for "any contract", leaves a stolen key more room. Data:
+Data:
 [evidence/qorex-window.json](evidence/qorex-window.json).
 
 The docs describe this rule in
 [EVM window reference](https://docs.qorechain.io/developer-guide/evm-window-reference#permits).
+
+## Use it
+
+```solidity
+contract Vault is OnlyPQ {
+    function withdraw(address payable to, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata pqSig)
+        external
+        onlyPQ(guardian, keccak256(abi.encode(to, amount)), nonce, deadline, pqSig)
+    {
+        _pay(to, amount);
+    }
+}
+```
+
+Retrofitting a function is one inheritance plus one modifier; the function gains
+`nonce`, `deadline` and `pqSig` arguments and callers sign with ML-DSA-87. Each
+guarded call costs about **183,000 gas** more than the same call unguarded
+([Gas](#gas)).
+
+The signer signs `pqDigest(signer, selector, argsHash, value, nonce, deadline)`.
+Two rules for integrators: take `signer` from contract state or `msg.sender`,
+never from a free argument; and put every argument that matters into `argsHash`.
+
+## What it handles
+
+| Pitfall | Refused with |
+|---|---|
+| Public key supplied by the caller (an attacker's own key verifies) | key is read from the registry; `PQBadSignature` |
+| No key registered, or revoked | `PQKeyNotRegistered` |
+| Key registered without proof of possession | `PQNoPossessionProof` |
+| Not ML-DSA-87 | `PQWrongAlgorithm` |
+| Inactive precompile (success with empty data) | `PQPrecompileInactive` |
+| Precompile call fails | `PQPrecompileFailed` |
+| Replay | `PQReplay` |
+| Other contract, chain, function, arguments or QOR value | `PQBadSignature` |
+| Old signature after the key is rotated | `PQBadSignature` |
+| Expired signature | `PQExpired` |
+| Empty message (rejected by `pqcVerify` before block 10,654,800, reported by [Rivet](https://github.com/Megacollins/rivet)) | never sent: always 32 bytes |
 
 ## Gas
 
@@ -122,21 +187,32 @@ Needs Node.js 20+ and Foundry.
 ```sh
 git submodule update --init
 npm install
-forge test                  # 40 tests
+forge test                  # 43 tests
 npm run test:without-guard  # the same attacks with the guard removed must fail
 ```
 
 ML-DSA-87 keys and signatures are real, made and checked through `vm.ffi`; the
-two precompiles are stood in by mocks, because Foundry's EVM does not have them.
-To test your own retrofit, inherit
+two precompiles are stood in by mocks, because Foundry's EVM does not have them
+(nor the `ecrecover` gate). To test your own retrofit, inherit
 [PQTest](contracts/testing/PQTest.sol).
 
 | Suite | What it shows |
 |---|---|
+| [CallerKeyVault](test/CallerKeyVault.t.sol) | an attacker's own key drains the caller-key vault, not the guarded one |
 | [AttackMatrix](test/AttackMatrix.t.sol) | each attack refused; each fails with the `onlyPQ` line removed |
 | [QDayVault](test/QDayVault.t.sol) | a stolen ECDSA key drains the ECDSA vault, not the guarded one |
 | [Pitfalls](test/Pitfalls.t.sol) | hand-written guards with one mistake each, and the attack that gets through |
 | [Kit](test/Kit.t.sol) | the mocks answer like the testnet precompiles |
+
+`npm run a2` repeats the testnet run with the accounts in `.env`.
+
+## Limits
+
+- Testnet only. The precompiles are not active on mainnet.
+- The guard assumes the signer's ML-DSA-87 key is registered with a proof of
+  possession, and that the contract picks the signer and hashes its arguments
+  correctly.
+- Not a formal audit.
 
 ## A0 spike
 
@@ -171,6 +247,9 @@ npm run spike
 
 - Two edge cases come from public findings by
   [Rivet](https://github.com/Megacollins/rivet) (MIT). No code was copied.
+
+- `contracts/examples/qday-vault/original/` is an unmodified copy of the
+  workshop `QDayVault`; `CallerKeyVault` is our deliberately flawed variant of it.
 
 ## Licence
 

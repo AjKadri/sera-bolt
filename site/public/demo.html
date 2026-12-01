@@ -234,6 +234,8 @@ fetch("/api/retrofits").then((r) => r.json()).then((list) => {
     $("#retrofits").append(box);
   }
   loadReceipts();
+  // The page grows as it loads, so a link to #retrofits has to be applied again.
+  if (location.hash === "#retrofits") setTimeout(() => $("#retrofits").closest("section").scrollIntoView(), 700);
 }).catch(() => {});
 function tally() {
   if (!data) return;

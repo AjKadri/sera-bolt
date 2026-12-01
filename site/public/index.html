@@ -8,160 +8,373 @@
 <meta name="description" content="Sera Bolt is a drop-in post-quantum guard for QoreChain contracts. Try the live attacks, no wallet needed.">
 <title>Sera Bolt</title>
 <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
+<script>document.documentElement.classList.add("js")</script>
 <style>
-  .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:center;padding:28px 0 48px}
-  .hero .name{font:800 1.15rem Display,sans-serif;margin:0 0 10px;background:var(--amber);display:inline-block;padding:2px 12px;border-radius:999px}
-  .hero h1{font-size:clamp(2.1rem,5vw,2.95rem)}
-  .feed{display:grid;gap:12px}
-  .feed .notice-card:nth-child(2){animation-delay:.9s}
-  .feed .notice-card:nth-child(2) .bolt .bar{animation-delay:1.25s}
-  .feed .notice-card:nth-child(1){animation-delay:.2s}
-  .band .panel{margin-top:18px}
-  .steps{display:grid;gap:14px;margin:20px 0}
-  .step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
-  .num{font:800 1.5rem Display,sans-serif;background:var(--soft);border-radius:14px;width:52px;height:52px;display:grid;place-items:center}
-  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
-  .grid .card{margin:0}
-  .err{display:inline-block;background:var(--green-soft);color:var(--green);border-radius:8px;padding:2px 8px;font-weight:700;overflow-wrap:anywhere}
-  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-  .two .card{margin:0}
-  .two ul{padding-left:18px;margin:8px 0}
-  summary{cursor:pointer;font-weight:700}
-  @media (max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.hero{gap:22px;padding:12px 0 36px}}
+@font-face{font-family:Display;src:url(/font.woff2) format("woff2");font-weight:700 800;font-display:swap}
+:root{--bg:#faf9f6;--ink:#121212;--muted:#5d5a52;--card:#fff;--line:#e9e5db;--amber:#ffb21a;--soft:#fff3d6;--link:#7d5200;--green:#0f7a54;--green-soft:#e2f5ec;--red:#bf2b26;--red-soft:#fdeceb;--shadow:0 1px 2px rgba(20,16,6,.05),0 18px 40px -22px rgba(20,16,6,.28);--pad:clamp(72px,11vw,150px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+h1,h2,h3,.disp{font-family:Display,-apple-system,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,64px);line-height:1.04;margin-bottom:18px}
+h3{font-size:clamp(20px,2vw,26px);line-height:1.2;letter-spacing:-.02em}
+p{margin:0 0 14px}
+code{font:600 .85em ui-monospace,SFMono-Regular,Menlo,monospace}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+section{padding-block:var(--pad)}
+.eyebrow{display:inline-flex;background:var(--soft);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700;margin-bottom:18px}
+.lead{color:var(--muted);max-width:60ch;font-size:clamp(18px,1.6vw,21px)}
+.ic{width:30px;height:30px;flex:0 0 auto}
+.mark{width:22px;height:22px;color:var(--amber)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border-radius:999px;font-weight:700;font-size:17px;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+.btn.solid{background:var(--ink);color:#fff}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn:not(.solid):hover{background:#fff}
+a:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+nav{position:sticky;top:0;z-index:9;background:rgba(250,249,246,.88);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
+.brand{display:flex;align-items:center;gap:8px;font:800 22px Display,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.links{display:flex;align-items:center;gap:28px;font-size:16px}
+.links a{color:var(--muted);text-decoration:none;transition:color .2s}.links a:hover{color:var(--ink)}
+.links .btn{min-height:42px;padding:0 20px;font-size:15px;color:#fff}
+.links .btn:hover{color:#fff}
+/* hero */
+.hero{min-height:min(calc(100vh - 68px),920px);min-height:min(calc(100svh - 68px),920px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);align-items:center;gap:clamp(28px,4vw,72px);padding-block:clamp(36px,6vw,80px)}
+.hero h1{font-size:clamp(40px,5.65vw,92px);line-height:1;letter-spacing:-.04em;margin-bottom:28px}
+.name{display:inline-block;background:var(--amber);border-radius:999px;padding:5px 18px;font:800 18px Display,sans-serif;margin-bottom:22px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+.stage{background:var(--ink);color:#fff;border-radius:34px;padding:clamp(18px,2.4vw,30px);box-shadow:var(--shadow);min-width:0}
+.vault{display:block;width:min(100%,330px);height:auto;margin:4px auto 18px}
+.vault .bar{transform:translateX(0);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.vault.open .bar{transform:translateX(-34px);transition:transform .22s ease-in}
+.vault .lamp{fill:#38d39f;transition:fill .2s}.vault.open .lamp{fill:var(--amber)}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;height:264px;overflow:hidden}
+.feed li{flex:0 0 80px;display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:18px;padding:0 16px;min-width:0}
+.feed li.new{animation:slide .5s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes slide{from{opacity:0;transform:translateY(-22px) scale(.97)}to{opacity:1;transform:none}}
+.feed .dot{width:38px;height:38px;border-radius:12px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:800;flex:0 0 38px}
+.feed div{min-width:0;line-height:1.3}
+.feed strong{display:block;color:var(--green);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recorded{display:flex;align-items:center;gap:8px;color:#b9b6ad;font-size:13px;margin:16px 4px 0}
+.recorded b{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:0 0 8px}
+/* problem split */
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:48px}
+.side{border-radius:34px;padding:clamp(26px,4vw,52px);color:#fff;min-width:0;transition:transform .25s,box-shadow .25s}
+.side:hover{transform:translateY(-6px);box-shadow:0 30px 50px -28px rgba(0,0,0,.5)}
+.side a{color:#fff}
+.side.bad{background:var(--red)}.side.good{background:var(--green)}
+.side .glyph{font:800 clamp(80px,11vw,150px)/.9 Display,sans-serif;display:block;margin-bottom:18px}
+.side h3{font-size:clamp(26px,3vw,40px);margin-bottom:12px}
+.side .fig{font:800 clamp(30px,4vw,52px)/1.1 Display,sans-serif;margin:22px 0 14px}
+.side code{display:block;background:rgba(0,0,0,.24);border-radius:14px;padding:12px 16px;font-size:clamp(12px,1.3vw,15px);overflow-wrap:anywhere;margin-bottom:16px}
+/* how */
+.how{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,90px);margin-top:24px}
+.step{min-height:min(62vh,540px);display:flex;flex-direction:column;justify-content:center;opacity:.4;transition:opacity .35s}
+.step.on{opacity:1}
+.num{font:800 clamp(52px,6vw,84px)/1 Display,sans-serif;color:var(--amber);margin-bottom:14px}
+.step h3{font-size:clamp(28px,3.2vw,44px);margin-bottom:12px}
+.stickwrap{position:relative}
+.sticky{position:sticky;top:max(90px,calc(50vh - 190px));height:380px}
+.codecard{background:#17171a;color:#ecebe6;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);min-width:0}
+.codecard .bar{display:flex;justify-content:space-between;padding:14px 22px;border-bottom:1px solid #2b2b30;color:#a19d93;font-size:14px}
+.codecard .bar em{font-style:normal}
+.codecard pre{margin:0;padding:20px 22px;font:clamp(12px,1.25vw,15px)/1.75 ui-monospace,Menlo,monospace;overflow:auto}
+.codecard pre span{display:block;white-space:pre}
+.codecard .dim{color:#8b877e}
+.codecard mark{background:var(--amber);color:var(--ink);border-radius:5px;padding:1px 4px;font-weight:700}
+.pane{position:absolute;inset:0;opacity:0;transform:translateY(18px);transition:opacity .4s,transform .4s;pointer-events:none}
+.pane.on{opacity:1;transform:none;pointer-events:auto}
+.inline{display:none}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(250px,auto);grid-auto-flow:dense;gap:18px;margin-top:48px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tile p{color:var(--muted);font-size:16px;margin:0}
+.tile .ic{width:44px;height:44px;padding:9px;border-radius:14px;background:var(--soft)}
+.pill{align-self:flex-start;margin-top:auto;background:var(--green-soft);color:var(--green);border-radius:999px;padding:6px 12px;font-size:13px;max-width:100%;overflow-wrap:anywhere}
+.wide{grid-column:span 2}
+.xl{grid-column:span 2;grid-row:span 2;background:var(--amber);border-color:var(--amber);justify-content:flex-end}
+.xl .ic{width:120px;height:120px;padding:24px;border-radius:34px;background:#fff;margin-bottom:auto}
+.xl h3{font-size:clamp(28px,3.4vw,46px)}
+.xl p{color:var(--ink);font-size:18px}
+.xl .pill{margin-top:8px;background:#fff}
+/* proof */
+.dark{background:var(--ink);color:#fff}
+.dark .lead{color:#b9b6ad}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:52px}
+.figure{display:block;text-decoration:none;color:#fff;border-top:2px solid #34343a;padding:28px 0 0;min-width:0;transition:border-color .25s,transform .25s}
+.figure:hover{border-color:var(--amber);transform:translateY(-4px)}
+.figure strong{display:block;font:800 clamp(52px,7vw,104px)/1 Display,sans-serif;letter-spacing:-.05em;color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
+.figure span{display:block;color:#d4d1c8;margin-top:12px;font-size:17px}
+.audit{margin:44px 0 0;color:#b9b6ad}
+/* layers */
+.layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:48px}
+.layer{border-radius:34px;padding:clamp(26px,4vw,48px);background:var(--card);border:1px solid var(--line);min-width:0;transition:transform .25s,box-shadow .25s}
+.layer:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.layer.ours{background:var(--amber);border-color:var(--amber)}
+.layer h3{font-size:clamp(24px,2.6vw,36px);margin-bottom:26px}
+.layer ul{list-style:none;margin:0;padding:0;display:grid;gap:24px}
+.layer li{display:flex;gap:18px}
+.layer li .ic{width:46px;height:46px;padding:10px;border-radius:14px;background:var(--soft)}
+.layer.ours li .ic{background:#fff}
+.layer li strong{display:block}.layer li span{display:block;color:var(--muted);font-size:16px}
+.layer.ours li span{color:#3a2b05}
+.fair{margin:26px 0 0;color:var(--muted)}
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px)}
+.qa{border-bottom:1px solid var(--line)}
+.qa button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;padding:28px 0;cursor:pointer;font:800 clamp(20px,2.2vw,27px)/1.25 Display,sans-serif}
+.qa button:focus-visible{outline:3px solid var(--amber)}
+.qa i{flex:0 0 40px;height:40px;border-radius:50%;background:var(--soft);position:relative;transition:transform .3s,background .2s}
+.qa i::before,.qa i::after{content:"";position:absolute;left:12px;right:12px;top:19px;height:2px;background:var(--ink)}
+.qa i::after{transform:rotate(90deg);transition:transform .3s}
+.qa button:hover i{background:var(--amber)}
+.qa button[aria-expanded=true] i::after{transform:rotate(0)}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease;visibility:hidden;transition-property:grid-template-rows,visibility}
+.ans>div{overflow:hidden}
+.ans p{color:var(--muted);padding-bottom:26px;margin:0}
+.qa button[aria-expanded=true]+.ans{grid-template-rows:1fr;visibility:visible}
+/* closing */
+.closing{background:var(--amber);text-align:center}
+.closing h2{font-size:clamp(44px,8vw,112px);letter-spacing:-.045em;margin-bottom:34px}
+.closing .btn.solid{min-height:68px;padding:0 44px;font-size:20px}
+footer{background:var(--ink);color:#b9b6ad;padding:64px 0 72px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
+footer a{color:#fff}
+.foot{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}
+footer .brand{color:#fff}
+/* reveal: only hidden when the script is there to show it */
+.js .reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease var(--d,0ms),transform .7s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.js .reveal.in{opacity:1;transform:none}
+.js .tile.reveal.in:hover,.tile:hover{transform:translateY(-6px);box-shadow:var(--shadow);transition-delay:0s}
+@media (max-width:960px){
+  .hero{grid-template-columns:minmax(0,1fr);min-height:0}
+  .split,.layers,.faq{grid-template-columns:minmax(0,1fr)}
+  .how{grid-template-columns:minmax(0,1fr)}
+  .stickwrap{display:none}
+  .step{min-height:0;opacity:1;padding-block:30px}
+  .inline{display:block;margin-top:10px}
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .links .opt{display:none}
+}
+@media (max-width:600px){
+  body{font-size:17px}
+  .wrap{width:calc(100% - 32px)}
+  .cta .btn{flex:1 1 100%}
+  .bento{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+  .wide,.xl{grid-column:auto;grid-row:auto}
+  .xl .ic{width:72px;height:72px;padding:15px;margin-bottom:24px}
+  .numbers{gap:26px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .reveal{opacity:1;transform:none}
+  .step{opacity:1}
+}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <nav>
-    <a class="brand" href="/">Sera Bolt</a>
-    <span class="navlinks"><a class="hide" href="#how">How it works</a><a class="hide" href="#faq">FAQ</a><a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a></span>
-  </nav>
-  <div class="hero">
+<nav><div class="wrap">
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" stroke="none"/></svg>Sera Bolt</a>
+  <div class="links"><a class="opt" href="#problem">The problem</a><a class="opt" href="#how">How it works</a><a class="opt" href="#faq">FAQ</a><a class="opt" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a><a class="btn solid" href="/demo">Live demo</a></div>
+</div></nav>
+
+<main>
+  <header class="wrap hero">
     <div>
-      <p class="name">Sera Bolt</p>
+      <span class="name">Sera Bolt</span>
       <h1>Using post&#8209;quantum signatures isn't the same as being safe.</h1>
-      <p class="muted">A drop-in guard for QoreChain contracts: money moves only with the registered owner's post-quantum signature.</p>
+      <p class="lead">A drop-in guard for QoreChain contracts: money moves only with the registered owner's post-quantum signature.</p>
       <div class="cta">
-        <a class="btn primary" href="/demo">Try the live attacks, no wallet</a>
+        <a class="btn solid" href="/demo">Try the live attacks, no wallet</a>
         <a class="btn" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a>
       </div>
     </div>
-    <div class="feed" aria-label="Two recorded testnet transactions">
-      <div class="notice-card bad enter"><div class="icon"><svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></div><div><strong>Naive vault drained ✗</strong><small>1 → 0 QOR · tx <a href="https://explore.qore.network/tx/0xe714446c33869af8de08fd2d8ea25bbd3739786906b49a7c74fcbcca211c4544?network=testnet" target="_blank" rel="noreferrer">0xe714446c…</a></small></div></div>
-      <div class="notice-card ok enter"><div class="icon"><svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="19" y="8" width="3" height="8" rx="1" fill="currentColor"/><rect class="bar" x="8" y="10.5" width="13" height="3" rx="1.5" fill="currentColor"/></svg></div><div><strong>Attack blocked on withdraw(): PQBadSignature</strong><small>1 QOR kept · tx <a href="https://explore.qore.network/tx/0x22c4a50d2c19c3311f23b91d55e91559b428ca0dcf69c5040f83b8fa2d70eea9?network=testnet" target="_blank" rel="noreferrer">0x22c4a50d…</a></small></div></div>
-      <p class="muted">Recorded on testnet, 1 December 2026: the same call, sent to both vaults.</p>
+    <div class="stage">
+      <svg class="vault" id="vault" viewBox="0 0 330 210" role="img" aria-label="A vault door whose deadbolt slides shut">
+          <rect x="8" y="8" width="224" height="194" rx="30" fill="#232327" stroke="#3a3a40" stroke-width="3"/>
+          <circle cx="104" cy="105" r="58" fill="none" stroke="#ffb21a" stroke-width="9"/>
+          <circle cx="104" cy="105" r="17" fill="#ffb21a"/>
+          <path d="M104 47v36M104 127v36M46 105h36M126 105h36" stroke="#ffb21a" stroke-width="8" stroke-linecap="round"/>
+          <circle class="lamp" cx="204" cy="36" r="8"/>
+          <g class="bar"><rect x="190" y="88" width="112" height="34" rx="12" fill="#f4f2ee"/><rect x="206" y="97" width="10" height="16" rx="4" fill="#232327"/></g>
+          <path d="M268 74h46a8 8 0 0 1 8 8v46a8 8 0 0 1-8 8h-46v-12h30V86h-30z" fill="#ffb21a"/>
+        </svg>
+      <ul class="feed" id="feed"><li><span class="dot">✓</span><div><strong>Blocked ✓ PQBadSignature</strong><small>Attacker's own ML-DSA key · tx <a href="https://explore.qore.network/tx/0x99ac85454eb5dfe4811241284cf5591efbca759199102f589a07de6d333d4132?network=testnet" target="_blank" rel="noreferrer">0x99ac8545…</a></small></div></li></ul>
+      <p class="recorded"><b></b>Recorded on testnet, 1 December 2026</p>
     </div>
-  </div>
-</header>
+  </header>
 
-<main>
-  <div class="band">
-    <section class="wrap">
-      <span class="kicker" style="background:#fff">The problem</span>
-      <h2>One mistake is enough</h2>
-      <p>This vault used ML-DSA signatures, nonces and deadlines, and still got drained, because it trusted a key sent by the caller. We wrote it with that one mistake on purpose.</p>
-      <div class="panel">
-        <div class="bar"><span>CallerKeyVault.sol</span><span>the mistake</span></div>
-<pre class="editor"><span class="dim">function withdraw(</span><span class="dim">  address payable to, uint256 amount,</span><span class="dim">  uint256 nonce_, uint256 deadline,</span><span class="del">  bytes calldata <mark class="bad">pqPubkey</mark>,</span><span class="dim">  bytes calldata pqSig</span><span class="dim">) external {</span><span class="dim">  // nonce and deadline checked: fine</span><span class="del">  if (!PQC_VERIFY.pqcVerify(</span><span class="del">      <mark class="bad">pqPubkey</mark>, pqSig, message))</span><span class="dim">    revert BadPqcSignature();</span></pre>
-      </div>
-      <p>The attacker signed with <strong>their own</strong> valid key. <a href="https://explore.qore.network/tx/0xe714446c33869af8de08fd2d8ea25bbd3739786906b49a7c74fcbcca211c4544?network=testnet" target="_blank" rel="noreferrer">See the drain transaction</a>, then <a href="https://explore.qore.network/tx/0x22c4a50d2c19c3311f23b91d55e91559b428ca0dcf69c5040f83b8fa2d70eea9?network=testnet" target="_blank" rel="noreferrer">the same call refused</a> by the guarded vault.</p>
-    </section>
-  </div>
-
-  <section class="wrap" id="how">
-    <span class="kicker">How it works</span>
-    <h2>Three steps to bolt it shut</h2>
-    <div class="steps">
-      <div class="step"><span class="num">01</span><div><h3>Inherit OnlyPQ</h3><p class="muted"><code>contract Vault is OnlyPQ</code></p></div></div>
-      <div class="step"><span class="num">02</span><div><h3>Add onlyPQ(...)</h3><p class="muted">Name who must sign, and hash the arguments that matter.</p></div></div>
-      <div class="step"><span class="num">03</span><div><h3>Sign with ML-DSA-87</h3><p class="muted">The owner signs the call; anyone can submit it.</p></div></div>
-    </div>
-    <div class="panel">
-      <div class="bar"><span>Vault.sol</span><span>illustration</span></div>
-<pre class="editor"><span class="del">- contract Vault {</span><span class="add">+ contract Vault <mark>is OnlyPQ</mark> {</span><span class="del">-   function withdraw(</span><span class="del">-     address payable to, uint256 amount</span><span class="del">-   ) external onlyOwner {</span><span class="add">+   function withdraw(</span><span class="add">+     address payable to, uint256 amount,</span><span class="add">+     uint256 nonce, uint256 deadline,</span><span class="add">+     bytes calldata pqSig</span><span class="add">+   ) external <mark>onlyPQ(</mark>guardian,</span><span class="add">+     keccak256(abi.encode(to, amount)),</span><span class="add">+     nonce, deadline, pqSig<mark>)</mark> {</span><span class="dim">      ...</span></pre>
-    </div>
-    <div class="panel" style="margin-top:12px">
-      <div class="bar"><span>sign.ts</span><span>@qorechain/sdk + viem</span></div>
-<pre class="editor"><span class="dim">// the 32 bytes the owner signs</span><span class="">const digest =</span><span class="">  await vault.read.pqDigest([</span><span class="">    owner, selector, argsHash,</span><span class="">    0n, nonce, deadline,</span><span class="">  ]);</span><span class="">const pqSig = toHex(</span><span class="">  pqcSign(secretKey, toBytes(digest)));</span></pre>
-    </div>
-    <p class="muted">Real before-and-after diffs: <a href="https://github.com/AjKadri/sera-bolt/tree/main/docs/diffs" rel="noreferrer">three retrofitted contracts</a>.</p>
-  </section>
-
-  <section class="wrap">
-    <span class="kicker">What it handles</span>
-    <h2>The traps, already covered</h2>
-    <p class="muted">Each one is refused with a named error.</p>
-    <div class="grid">
-        <div class="card"><h3>A key the caller sends</h3><p class="muted">An attacker's own key verifies fine. The guard reads the registry instead.</p><code class="err">PQBadSignature</code></div>
-        <div class="card"><h3>No registered key</h3><p class="muted">Nothing to check against, or the key was revoked.</p><code class="err">PQKeyNotRegistered</code></div>
-        <div class="card"><h3>A key nobody proved</h3><p class="muted">Registered without proof of possession.</p><code class="err">PQNoPossessionProof</code></div>
-        <div class="card"><h3>The wrong algorithm</h3><p class="muted">Only ML-DSA-87 counts.</p><code class="err">PQWrongAlgorithm</code></div>
-        <div class="card"><h3>A silent precompile</h3><p class="muted">An inactive address answers success with no data.</p><code class="err">PQPrecompileInactive</code></div>
-        <div class="card"><h3>A failing precompile</h3><p class="muted">Any error means no.</p><code class="err">PQPrecompileFailed</code></div>
-        <div class="card"><h3>Using a signature twice</h3><p class="muted">Each signer has a nonce, used up on success.</p><code class="err">PQReplay</code></div>
-        <div class="card"><h3>Moving a signature elsewhere</h3><p class="muted">Another contract, chain, function, argument or amount.</p><code class="err">PQBadSignature</code></div>
-        <div class="card"><h3>An old signature</h3><p class="muted">Every signature has a deadline.</p><code class="err">PQExpired</code></div>
-    </div>
-  </section>
-
-  <section class="wrap">
-    <span class="kicker">Proof</span>
-    <h2>Don't take our word for it</h2>
-    <div class="stats">
-      <a class="stat" href="/demo"><span class="big">9/9</span><span>attacks refused on testnet. Run them →</span></a>
-      <a class="stat" href="https://github.com/AjKadri/sera-bolt/tree/main/docs/diffs" rel="noreferrer"><span class="big">3</span><span>contracts retrofitted. See the diffs →</span></a>
-      <a class="stat" href="https://github.com/AjKadri/sera-bolt/actions" rel="noreferrer"><span class="big">62</span><span>tests. See the CI runs →</span></a>
-      <div class="stat"><span class="big">QCAI</span><span>audited (stage 2 pending)</span></div>
-    </div>
-  </section>
-
-  <section class="wrap">
-    <span class="kicker">Layers</span>
-    <h2>The chain guards your account. Sera Bolt guards your contract.</h2>
-    <div class="two">
-      <div class="card">
-        <h3>What QoreChain already protects</h3>
-        <ul>
-          <li>An EVM transaction runs only inside a window opened with the sender's post-quantum key.</li>
-          <li>Since v3.2.8, <code>ecrecover</code> for an account with a post-quantum key works only while that account's window admits the contract.</li>
-          <li>QoreX documents a window per dApp transaction, limited to the contracts called.</li>
-        </ul>
-        <p class="muted">These are strong defences. Sera Bolt does not replace them.</p>
-      </div>
-      <div class="card">
-        <h3>What Sera Bolt adds</h3>
-        <ul>
-          <li>Checks inside your contract, where a window cannot see your mistakes.</li>
-          <li>The signer's key comes from the chain's registry, proven and ML-DSA-87.</li>
-          <li>Every signature is bound to one call, once, until a deadline.</li>
-        </ul>
+  <section id="problem">
+    <div class="wrap">
+      <div class="reveal"><span class="eyebrow">The problem</span><h2>One mistake is enough</h2>
+      <p class="lead">A vault used ML-DSA signatures, nonces and deadlines, and still got drained, because it trusted a key sent by the caller. We wrote it with that one mistake on purpose, then sent the same call to both.</p></div>
+      <div class="split">
+        <div class="side bad reveal"><span class="glyph">✗</span><h3>Naive vault: drained</h3><p>The attacker signed with their own valid key.</p><div class="fig">1 → 0 QOR</div><code>pqcVerify(callerKey, sig, message)</code><a href="https://explore.qore.network/tx/0xe714446c33869af8de08fd2d8ea25bbd3739786906b49a7c74fcbcca211c4544?network=testnet" target="_blank" rel="noreferrer">See the drain transaction</a></div>
+        <div class="side good reveal" style="--d:140ms"><span class="glyph">✓</span><h3>Sera Bolt: blocked</h3><p>The identical call, refused with <strong>PQBadSignature</strong>.</p><div class="fig">1 QOR kept</div><code>onlyPQ(guardian, argsHash, nonce, deadline, pqSig)</code><a href="https://explore.qore.network/tx/0x22c4a50d2c19c3311f23b91d55e91559b428ca0dcf69c5040f83b8fa2d70eea9?network=testnet" target="_blank" rel="noreferrer">See the refused transaction</a></div>
       </div>
     </div>
   </section>
 
-  <section class="wrap" id="faq">
-    <span class="kicker">FAQ and limits</span>
-    <h2>The honest small print</h2>
-        <details class="card"><summary>Does it work on mainnet?</summary><p class="muted">Not yet. The post-quantum precompiles it relies on are active on testnet only.</p></details>
-        <details class="card"><summary>Is it really one line?</summary><p class="muted">One inheritance plus one modifier. The function also gains <code>nonce</code>, <code>deadline</code> and <code>pqSig</code> arguments, and callers sign with ML-DSA-87. A busy function can hit "stack too deep" and need its body moved into a helper.</p></details>
-        <details class="card"><summary>What does it cost?</summary><p class="muted">About 183,000 extra gas per guarded call.</p></details>
-        <details class="card"><summary>What can it not do for me?</summary><p class="muted">It cannot tell where your <code>signer</code> address came from, or whether you hashed every argument that matters. <code>msg.sender</code> is not signed. A single signature cannot be cancelled before its deadline, short of using its nonce or rotating the key.</p></details>
-        <details class="card"><summary>Has it been audited?</summary><p class="muted">By QCAI, an AI review: stage 1 is done and stage 2 is pending. It is not a formal audit.</p></details>
-    <p class="muted">Full limitations are in the <a href="https://github.com/AjKadri/sera-bolt#limits" rel="noreferrer">README</a>.</p>
+  <section id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="reveal"><span class="eyebrow">How it works</span><h2>Three steps to bolt it shut</h2></div>
+      <div class="how">
+        <div>
+        <div class="step" data-step="0"><span class="num">01</span><h3>Inherit OnlyPQ</h3><p>Add one parent to your contract. The registry lookup, the checks and the nonces come with it.</p>
+          <div class="codecard inline"><div class="bar">Vault.sol</div><pre><span class="">contract Vault <mark>is OnlyPQ</mark> {</span><span class="dim">    address public immutable guardian;</span><span class="dim">    // ...</span><span class="">}</span></pre></div></div>
+        <div class="step" data-step="1"><span class="num">02</span><h3>Add onlyPQ(...)</h3><p>Name who must sign and hash the arguments that matter. The function gains <code>nonce</code>, <code>deadline</code> and <code>pqSig</code>.</p>
+          <div class="codecard inline"><div class="bar">Vault.sol</div><pre><span class="">function withdraw(</span><span class="">  address payable to, uint256 amount,</span><span class="">  uint256 nonce, uint256 deadline,</span><span class="">  bytes calldata pqSig</span><span class="">) external <mark>onlyPQ(</mark>guardian,</span><span class="">  keccak256(abi.encode(to, amount)),</span><span class="">  nonce, deadline, pqSig<mark>)</mark> {</span><span class="dim">  // your code, unchanged</span><span class="">}</span></pre></div></div>
+        <div class="step" data-step="2"><span class="num">03</span><h3>Sign with ML-DSA-87</h3><p>The owner signs the call with their post-quantum key. Anyone can submit it; only that signature moves anything.</p>
+          <div class="codecard inline"><div class="bar">sign.ts</div><pre><span class="dim">// the 32 bytes the owner signs</span><span class="">const digest =</span><span class="">  await vault.read.pqDigest([</span><span class="">    owner, selector, argsHash,</span><span class="">    0n, nonce, deadline,</span><span class="">  ]);</span><span class="">const pqSig = toHex(</span><span class="">  <mark>pqcSign</mark>(secretKey, toBytes(digest)));</span></pre></div></div>
+        </div>
+        <div class="stickwrap"><div class="sticky">
+          <div class="codecard pane on" data-pane="0"><div class="bar">Vault.sol<em>01 / 03</em></div><pre><span class="">contract Vault <mark>is OnlyPQ</mark> {</span><span class="dim">    address public immutable guardian;</span><span class="dim">    // ...</span><span class="">}</span></pre></div>
+          <div class="codecard pane" data-pane="1"><div class="bar">Vault.sol<em>02 / 03</em></div><pre><span class="">function withdraw(</span><span class="">  address payable to, uint256 amount,</span><span class="">  uint256 nonce, uint256 deadline,</span><span class="">  bytes calldata pqSig</span><span class="">) external <mark>onlyPQ(</mark>guardian,</span><span class="">  keccak256(abi.encode(to, amount)),</span><span class="">  nonce, deadline, pqSig<mark>)</mark> {</span><span class="dim">  // your code, unchanged</span><span class="">}</span></pre></div>
+          <div class="codecard pane" data-pane="2"><div class="bar">sign.ts<em>03 / 03</em></div><pre><span class="dim">// the 32 bytes the owner signs</span><span class="">const digest =</span><span class="">  await vault.read.pqDigest([</span><span class="">    owner, selector, argsHash,</span><span class="">    0n, nonce, deadline,</span><span class="">  ]);</span><span class="">const pqSig = toHex(</span><span class="">  <mark>pqcSign</mark>(secretKey, toBytes(digest)));</span></pre></div>
+        </div></div>
+      </div>
+      <p class="lead reveal">Full before-and-after diffs: <a href="/demo#retrofits">on the demo page</a> and <a href="https://github.com/AjKadri/sera-bolt/tree/main/docs/diffs" rel="noreferrer">in the repository</a>.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="reveal"><span class="eyebrow">What it handles</span><h2>The traps, already covered</h2><p class="lead">Each one is refused with a named error.</p></div>
+      <div class="bento">
+      <article class="tile xl reveal" style="--d:0ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l3 3"/></svg><h3>A key the caller sends</h3><p>An attacker's own key verifies perfectly. The guard never accepts one: it reads the signer's key from the chain's registry.</p><code class="pill">PQBadSignature</code></article>
+      <article class="tile wide reveal" style="--d:70ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.300-5.700L4 9"/><path d="M4 4v5h5"/></svg><h3>Using a signature twice</h3><p>Each signer has a nonce, used up on success.</p><code class="pill">PQReplay</code></article>
+      <article class="tile  reveal" style="--d:140ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z"/><path d="M9.5 10h.01M14.5 10h.01"/></svg><h3>No registered key</h3><p>Nothing to check against, or it was revoked.</p><code class="pill">PQKeyNotRegistered</code></article>
+      <article class="tile  reveal" style="--d:210ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8-8 9-4.600-1-8-4.500-8-9V7z"/><path d="M9.500 9.500l5 5M14.500 9.500l-5 5"/></svg><h3>A key nobody proved</h3><p>Registered without proof of possession.</p><code class="pill">PQNoPossessionProof</code></article>
+      <article class="tile wide reveal" style="--d:0ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><h3>Moving a signature elsewhere</h3><p>Another contract, chain, function, argument or amount.</p><code class="pill">PQBadSignature</code></article>
+      <article class="tile  reveal" style="--d:70ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>An old signature</h3><p>Every signature carries a deadline.</p><code class="pill">PQExpired</code></article>
+      <article class="tile  reveal" style="--d:140ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg><h3>A silent precompile</h3><p>An inactive address answers success with no data.</p><code class="pill">PQPrecompileInactive</code></article>
+      <article class="tile wide reveal" style="--d:210ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg><h3>A failing precompile</h3><p>Any error means no.</p><code class="pill">PQPrecompileFailed</code></article>
+      <article class="tile wide reveal" style="--d:0ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/></svg><h3>The wrong algorithm</h3><p>Only ML-DSA-87 counts.</p><code class="pill">PQWrongAlgorithm</code></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark">
+    <div class="wrap">
+      <div class="reveal"><span class="eyebrow" style="color:var(--ink)">Proof</span><h2>Don't take our word for it</h2><p class="lead">Every number links to its evidence.</p></div>
+      <div class="numbers">
+        <a class="figure reveal" href="/demo"><strong data-count="9" data-suffix="/9">9/9</strong><span>attacks refused on testnet</span></a>
+        <a class="figure reveal" style="--d:90ms" href="/demo#retrofits"><strong data-count="3">3</strong><span>contracts retrofitted</span></a>
+        <a class="figure reveal" style="--d:180ms" href="https://github.com/AjKadri/sera-bolt/actions" rel="noreferrer"><strong data-count="62">62</strong><span>tests, run on every push</span></a>
+        <a class="figure reveal" style="--d:270ms" href="https://github.com/AjKadri/sera-bolt#gas" rel="noreferrer"><strong data-count="183" data-prefix="~" data-suffix="k">~183k</strong><span>extra gas per guarded call</span></a>
+      </div>
+      <p class="audit reveal">QCAI audited (stage 2 pending).</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="reveal"><span class="eyebrow">Two layers</span><h2>The chain guards your account.<br>Sera Bolt guards your contract.</h2></div>
+      <div class="layers">
+        <div class="layer reveal"><h3>What QoreChain already protects</h3><ul><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><div><strong>Windows</strong><span>An EVM transaction runs only inside a window opened with the sender's post-quantum key.</span></div></li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3 0 4-10 7-10s1 10 4 10 2-4 7-4"/><path d="M3 21h18"/></svg><div><strong>The ecrecover gate</strong><span>Since v3.2.8, ECDSA checks for a post-quantum account work only while its window admits the contract.</span></div></li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><div><strong>Narrow by default</strong><span>QoreX documents a window per dApp transaction, limited to the contracts called.</span></div></li></ul></div>
+        <div class="layer ours reveal" style="--d:140ms"><h3>What Sera Bolt adds</h3><ul><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><div><strong>The right key</strong><span>The signer's key comes from the registry, proven and ML-DSA-87.</span></div></li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg><div><strong>One call, once</strong><span>Every signature is bound to one call, one nonce and a deadline.</span></div></li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8-8 9-4.600-1-8-4.500-8-9V7z"/><path d="M9.500 9.500l5 5M14.500 9.500l-5 5"/></svg><div><strong>Inside your contract</strong><span>A window cannot see a coding mistake. The guard closes the common ones.</span></div></li></ul></div>
+      </div>
+      <p class="fair reveal">QoreChain's are strong defences. Sera Bolt does not replace them.</p>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap faq">
+      <div class="reveal"><span class="eyebrow">FAQ and limits</span><h2>The honest small print</h2><p class="lead">Full limitations are in the <a href="https://github.com/AjKadri/sera-bolt#limits" rel="noreferrer">README</a>.</p></div>
+      <div>
+        <div class="qa reveal" style="--d:0ms"><button type="button" aria-expanded="false" aria-controls="a0">Does it work on mainnet?<i aria-hidden="true"></i></button><div class="ans" id="a0"><div><p>Not yet. The post-quantum precompiles it relies on are active on testnet only.</p></div></div></div>
+        <div class="qa reveal" style="--d:60ms"><button type="button" aria-expanded="false" aria-controls="a1">Is it really one line?<i aria-hidden="true"></i></button><div class="ans" id="a1"><div><p>One inheritance plus one modifier. The function also gains <code>nonce</code>, <code>deadline</code> and <code>pqSig</code> arguments, and callers sign with ML-DSA-87. A busy function can hit "stack too deep" and need its body moved into a helper.</p></div></div></div>
+        <div class="qa reveal" style="--d:120ms"><button type="button" aria-expanded="false" aria-controls="a2">What does it cost?<i aria-hidden="true"></i></button><div class="ans" id="a2"><div><p>About 183,000 extra gas per guarded call.</p></div></div></div>
+        <div class="qa reveal" style="--d:180ms"><button type="button" aria-expanded="false" aria-controls="a3">What can it not do for me?<i aria-hidden="true"></i></button><div class="ans" id="a3"><div><p>It cannot tell where your <code>signer</code> address came from, or whether you hashed every argument that matters. <code>msg.sender</code> is not signed. A single signature cannot be cancelled before its deadline, short of using its nonce or rotating the key.</p></div></div></div>
+        <div class="qa reveal" style="--d:240ms"><button type="button" aria-expanded="false" aria-controls="a4">Has it been audited?<i aria-hidden="true"></i></button><div class="ans" id="a4"><div><p>By QCAI, an AI review: stage 1 is done and stage 2 is pending. It is not a formal audit.</p></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap reveal">
+      <h2>Try the live attacks</h2>
+      <a class="btn solid" href="/demo">Open the demo, no wallet</a>
+    </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div class="footlinks">
-      <a href="/demo">Demo</a>
-      <a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a>
-      <span>Video (coming soon)</span>
-      <span>AI_USAGE.md (coming soon)</span>
-    </div>
-    <p>Built for Build Before Q-Day. Testnet only.</p>
-  </div>
-</footer>
+<footer><div class="wrap">
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" stroke="none"/></svg>Sera Bolt</a>
+  <div class="foot"><a href="/demo">Demo</a><a href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a><span>Video (coming soon)</span><span>AI_USAGE.md (coming soon)</span></div>
+  <div>Built for Build Before Q-Day. Testnet only.</div>
+</div></footer>
+<script>
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
+  const watch = (els, fn, opts) => {
+    if (!("IntersectionObserver" in window)) return els.forEach(fn);
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { fn(e.target); io.unobserve(e.target); } }), opts);
+    els.forEach((e) => io.observe(e));
+  };
+  watch(all(".reveal"), (e) => e.classList.add("in"), { rootMargin: "0px 0px -8% 0px" });
+
+  // numbers count up when they scroll into view; the markup already holds the final value
+  watch(all("[data-count]"), (el) => {
+    if (still) return;
+    const to = +el.dataset.count, pre = el.dataset.prefix || "", post = el.dataset.suffix || "", start = performance.now();
+    const tick = (now) => { const t = Math.min(1, (now - start) / 1100); el.textContent = pre + Math.round(to * (1 - Math.pow(1 - t, 3))) + post; if (t < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }, { threshold: .6 });
+
+  // sticky storytelling
+  const steps = all(".step"), panes = all(".pane");
+  const pick = () => {
+    const mid = innerHeight / 2;
+    let best = 0, dist = Infinity;
+    steps.forEach((s, i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < dist) { dist = d; best = i; } });
+    steps.forEach((s, i) => s.classList.toggle("on", i === best));
+    panes.forEach((p, i) => p.classList.toggle("on", i === best));
+  };
+  // backstop for the observer, so nothing can stay invisible once it is on screen
+  const sweep = () => all(".reveal:not(.in)").forEach((e) => { if (e.getBoundingClientRect().top < innerHeight * .92) e.classList.add("in"); });
+  const onMove = () => { sweep(); pick(); };
+  addEventListener("scroll", onMove, { passive: true }); addEventListener("resize", onMove); addEventListener("load", onMove); onMove();
+
+  // FAQ
+  all(".qa button").forEach((b) => b.addEventListener("click", () => b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true")));
+
+  // the stream of recorded refusals
+  const runs = [{"error": "PQBadSignature", "what": "Attacker's own ML-DSA key", "hash": "0x99ac85454eb5dfe4811241284cf5591efbca759199102f589a07de6d333d4132"}, {"error": "PQReplay", "what": "A withdrawal replayed", "hash": "0x4feed569483b51003d89ef980162a4db488dbec5d70df35695f604ebd46487a2"}, {"error": "PQExpired", "what": "An expired signature", "hash": "0x485717e15ccb69cdb03d264774ad5db79459356c09c02484341a7f727fac83c7"}, {"error": "PQKeyNotRegistered", "what": "A signer with no key", "hash": "0xdaf21089e0f3f811b4f7fe66567cb3762ccb43714a90204e15d63557cf58b71b"}, {"error": "PQNoPossessionProof", "what": "A key never proven", "hash": "0xd50e8b28757b894f46f84ba3637311a25180ac48cc46c472ba3b909a8bf8295a"}, {"error": "PQBadSignature", "what": "An ECDSA signature only", "hash": "0x66e892762446d239d1bc778805cd8cb5f59a345d330c751ea43602f62cfc2119"}, {"error": "PQBadSignature", "what": "A signature for another chain", "hash": "0xf0c839e6c79171d87d188205d24b7463e00115fe9f35c6c31c54247f2f116ae0"}, {"error": "PQBadSignature", "what": "A signature for another contract", "hash": "0x878d360b9550d532ac2d392c5f8504199ce9f1e6d3d0acb39ef626c2629db9c3"}], feed = $("#feed"), vault = $("#vault");
+  const item = (r) => {
+    const li = document.createElement("li");
+    const dot = Object.assign(document.createElement("span"), { className: "dot", textContent: "✓" });
+    const box = document.createElement("div");
+    const small = Object.assign(document.createElement("small"), { textContent: r.what + " · tx " });
+    const a = Object.assign(document.createElement("a"), { textContent: r.hash.slice(0, 8) + "…", href: "https://explore.qore.network/tx/" + r.hash + "?network=testnet", target: "_blank", rel: "noreferrer" });
+    small.append(a);
+    box.append(Object.assign(document.createElement("strong"), { textContent: "Blocked ✓ " + r.error }), small);
+    li.append(dot, box);
+    return li;
+  };
+  feed.replaceChildren(...[2, 1, 0].map((i) => item(runs[i])));
+  if (still) return;
+  let next = 3, seen = true, busy = false;
+  if ("IntersectionObserver" in window) new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(feed);
+  setInterval(() => {
+    // pause off screen, in a hidden tab, and while someone is reading a card
+    if (!seen || busy || document.hidden || feed.matches(":hover, :focus-within")) return;
+    busy = true;
+    vault.classList.add("open"); // an attack arrives
+    setTimeout(() => {
+      vault.classList.remove("open"); // and the bolt slides shut
+      const li = item(runs[next++ % runs.length]); li.className = "new";
+      feed.prepend(li);
+      while (feed.children.length > 3) feed.lastElementChild.remove();
+      busy = false;
+    }, 420);
+  }, 2400);
+})();
+</script>
 </body>
 </html>

@@ -13,6 +13,7 @@ secrets/
 
 # Handoff notes
 HANDOFF.md
+BUGS.local.md
 
 # Build output
 node_modules/

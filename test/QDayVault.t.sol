@@ -11,8 +11,8 @@ import {QDayVaultPQ} from "../contracts/examples/qday-vault/QDayVaultPQ.sol";
 /// (SERA_UNGUARDED=true).
 ///
 /// Foundry's EVM has plain `ecrecover`. On QoreChain (v3.2.8+) the same drain
-/// requires a window the guardian opened by hand (manual windows cannot name
-/// specific contracts); without one `ecrecover` refuses the signature.
+/// requires a window the guardian opened by hand that admits the contract;
+/// without one `ecrecover` refuses the signature.
 contract QDayVaultTest is PQTest {
     bool internal unguarded;
     address payable internal vault;

@@ -9,9 +9,9 @@ pragma solidity ^0.8.24;
 ///
 /// On QoreChain (v3.2.8+) `ecrecover` for an account with a PQC key succeeds only
 /// while that account's own window admits this contract. Draining it with a
-/// stolen key therefore REQUIRES A WINDOW THE GUARDIAN OPENED BY HAND (manual
-/// windows cannot name specific contracts). QoreX's per-transaction windows are
-/// scoped and short, and close once used.
+/// stolen key therefore REQUIRES A WINDOW THE GUARDIAN OPENED BY HAND that admits
+/// this contract. QoreX's automatic windows are scoped and close after one
+/// transaction.
 contract QDayVaultECDSA {
     bytes32 public constant DOMAIN_TYPEHASH =
         keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");

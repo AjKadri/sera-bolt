@@ -55,7 +55,7 @@ mined transaction.
 ¹ A second copy of the same vault whose guardian is such an account
 (`0xda3b1942cd74869f63d275fa504c34a2928f78f9`, `0x1bb4098266eba0ef501aab13309c83b93f13ce2b`).
 
-Refused calls are mined and reverted (EVM receipt status 0x0). The explorer's "Status" line can still read "success", because it shows the outer transaction.
+Refused calls are mined and reverted (EVM receipt status 0x0). The explorer may still show 'success' for them; we've reported this (qorechain-explorer #1).
 
 Contracts were deployed under an unscoped window (contract creation needs one).
 Every call afterwards, attacker's and relay's, went through a window whose
@@ -63,8 +63,8 @@ Every call afterwards, attacker's and relay's, went through a window whose
 
 ### Secondary row: a stolen ECDSA key
 
-**Requires a window Femi opened by hand (manual windows can't name specific
-contracts).** Femi opens one with QoreX's manual defaults, "any contract". The
+**Requires a window Femi opened by hand.** QoreX's automatic windows are
+scoped and close after one transaction. Femi opens one that allows any contract. The
 attacker signs an EIP-712 order with Femi's stolen ECDSA key and submits it from
 their own account.
 

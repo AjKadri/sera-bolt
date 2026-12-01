@@ -229,7 +229,7 @@ await attempt(
 
 // ---- secondary row: REQUIRES A WINDOW FEMI OPENED BY HAND ----
 if (!data.txs.secondary_after_identicalCall) {
-  // QoreX's manual-window defaults: 300 blocks, 5 transactions, 1 QOR, any contract.
+  // A hand-opened window: 300 blocks, 5 transactions, 1 QOR, any contract.
   const windowTx = await openWindow(femi, { blocks: 300n, maxTxs: 5n, maxValueUqor: 1_000_000n });
   const view = await (await fetch(`${net.rest}/qorechain/pqc/v1/evm_window/${femi.cosmos}`)).json();
   save({ femiHandOpenedWindow: { tx: windowTx, shape: "300 blocks, 5 txs, 1 QOR, any contract", onChain: view } });

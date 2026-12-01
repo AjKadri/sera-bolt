@@ -49,7 +49,7 @@
   },
   "s4": {
     "title": "A signature works once, in one place, for a while",
-    "text": "Now the official workshop vault (QDayVault), with Sera Bolt added. Four attempts to reuse a signature it has already accepted, or to use one somewhere else.",
+    "text": "Now the official workshop vault (QDayVault), with Sera Bolt added. Four attempts to reuse a signature it has already accepted, use one somewhere else, or use one too late.",
     "button": "Try four tricks",
     "busy": "Attacking…",
     "result": "All four refused ✓",

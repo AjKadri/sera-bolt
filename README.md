@@ -244,10 +244,8 @@ npm run spike
   EVM window handling and the precompile interface follow
   [qorechain/build-before-qday](https://github.com/qorechain/build-before-qday)
   (Apache-2.0), `workshop-2/01-qday-vault`.
-
 - Two edge cases come from public findings by
   [Rivet](https://github.com/Megacollins/rivet) (MIT). No code was copied.
-
 - `contracts/examples/qday-vault/original/` is an unmodified copy of the
   workshop `QDayVault`; `CallerKeyVault` is our deliberately flawed variant of it.
 

@@ -245,7 +245,9 @@ createServer(async (req, res) => {
       if (!take(`sim:${ip}`, 60_000, LIMITS.simPerIpPerMinute, 1)) return reply(res, 429, { error: "Slow down." });
       return reply(res, 200, { id: r.id, result: await simulate(r.to, r.calldata) });
     }
-    const rows = path === "/api/send-all" ? fx.rows : path === "/api/send" ? [row(input.id)].filter((r): r is Row => !!r) : null;
+    // "send-all" may name a subset; only rows from the fixed list can ever be sent.
+    const chosen = Array.isArray(input.ids) ? fx.rows.filter((r) => input.ids.includes(r.id)) : fx.rows;
+    const rows = path === "/api/send-all" ? chosen : path === "/api/send" ? [row(input.id)].filter((r): r is Row => !!r) : null;
     if (rows) {
       if (!rows.length) return reply(res, 404, { error: "unknown attack" });
       const refused = budget(ip, rows.length);

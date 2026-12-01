@@ -27,18 +27,17 @@ section{padding-block:var(--pad)}
 .lead{color:var(--muted);max-width:60ch;font-size:clamp(18px,1.6vw,21px)}
 .ic{width:30px;height:30px;flex:0 0 auto}
 .mark{width:22px;height:22px;color:var(--amber)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 30px;border-radius:999px;font-weight:700;font-size:17px;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;transition:transform .2s,box-shadow .2s,background .2s,color .2s}
-.btn.solid{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:12px;font-weight:600;font-size:17px;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;transition:transform .2s,box-shadow .2s}
+.btn.primary{background:var(--amber);border-color:var(--amber);font-weight:700}
 .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
-.btn:not(.solid):hover{background:#fff}
+.tertiary{font-weight:500;align-self:center;padding:8px 4px}
 a:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 nav{position:sticky;top:0;z-index:9;background:rgba(250,249,246,.88);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
 .brand{display:flex;align-items:center;gap:8px;font:800 22px Display,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
 .links{display:flex;align-items:center;gap:28px;font-size:16px}
 .links a{color:var(--muted);text-decoration:none;transition:color .2s}.links a:hover{color:var(--ink)}
-.links .btn{min-height:42px;padding:0 20px;font-size:15px;color:#fff}
-.links .btn:hover{color:#fff}
+.links .btn{min-height:44px;padding:0 20px;font-size:15px;color:var(--ink)}
 /* hero */
 .hero{min-height:min(calc(100vh - 68px),920px);min-height:min(calc(100svh - 68px),920px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);align-items:center;gap:clamp(28px,4vw,72px);padding-block:clamp(36px,6vw,80px)}
 .hero h1{font-size:clamp(40px,5.65vw,92px);line-height:1;letter-spacing:-.04em;margin-bottom:28px}
@@ -46,13 +45,13 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
 .stage{background:var(--ink);color:#fff;border-radius:34px;padding:clamp(18px,2.4vw,30px);box-shadow:var(--shadow);min-width:0}
 .vault{display:block;width:min(100%,330px);height:auto;margin:4px auto 18px}
-.vault .bar{transform:translateX(0);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
-.vault.open .bar{transform:translateX(-34px);transition:transform .22s ease-in}
+.vault .bar{transform:translateX(0);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.vault.open .bar{transform:translateX(-34px);transition:transform .4s ease-out}
 .vault .lamp{fill:#38d39f;transition:fill .2s}.vault.open .lamp{fill:var(--amber)}
-.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;height:264px;overflow:hidden}
-.feed li{flex:0 0 80px;display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:18px;padding:0 16px;min-width:0}
-.feed li.new{animation:slide .5s cubic-bezier(.2,.9,.3,1.1) both}
-@keyframes slide{from{opacity:0;transform:translateY(-22px) scale(.97)}to{opacity:1;transform:none}}
+.feed{list-style:none;margin:0;padding:0;position:relative;height:92px;overflow:hidden;border-radius:18px}
+.feed li{position:absolute;inset:0;display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:18px;padding:0 16px;min-width:0;transform:translateY(0);transition:transform .85s cubic-bezier(.22,1,.36,1)}
+.feed li.below{transform:translateY(calc(100% + 12px));transition:none}
+.feed li.above{transform:translateY(calc(-100% - 12px))}
 .feed .dot{width:38px;height:38px;border-radius:12px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:800;flex:0 0 38px}
 .feed div{min-width:0;line-height:1.3}
 .feed strong{display:block;color:var(--green);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -138,7 +137,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px
 /* closing */
 .closing{background:var(--amber);text-align:center}
 .closing h2{font-size:clamp(44px,8vw,112px);letter-spacing:-.045em;margin-bottom:34px}
-.closing .btn.solid{min-height:68px;padding:0 44px;font-size:20px}
+.closing .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;min-height:64px;padding:0 40px;font-size:19px}
 footer{background:var(--ink);color:#b9b6ad;padding:64px 0 72px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
 footer a{color:#fff}
@@ -179,7 +178,7 @@ footer .brand{color:#fff}
 <body>
 <nav><div class="wrap">
   <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" stroke="none"/></svg>Sera Bolt</a>
-  <div class="links"><a class="opt" href="#problem">The problem</a><a class="opt" href="#how">How it works</a><a class="opt" href="#faq">FAQ</a><a class="opt" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a><a class="btn solid" href="/demo">Live demo</a></div>
+  <div class="links"><a class="opt" href="#problem">The problem</a><a class="opt" href="#how">How it works</a><a class="opt" href="#faq">FAQ</a><a class="opt" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a><a class="btn primary" href="/demo">Live demo</a></div>
 </div></nav>
 
 <main>
@@ -189,7 +188,7 @@ footer .brand{color:#fff}
       <h1>Using post&#8209;quantum signatures isn't the same as being safe.</h1>
       <p class="lead">A drop-in guard for QoreChain contracts: money moves only with the registered owner's post-quantum signature.</p>
       <div class="cta">
-        <a class="btn solid" href="/demo">Try the live attacks, no wallet</a>
+        <a class="btn primary" href="/demo">Try the live attacks, no wallet &rarr;</a>
         <a class="btn" href="https://github.com/AjKadri/sera-bolt" rel="noreferrer">GitHub</a>
       </div>
     </div>
@@ -298,7 +297,7 @@ footer .brand{color:#fff}
   <section class="closing">
     <div class="wrap reveal">
       <h2>Try the live attacks</h2>
-      <a class="btn solid" href="/demo">Open the demo, no wallet</a>
+      <a class="btn primary" href="/demo">Open the demo, no wallet &rarr;</a>
     </div>
   </section>
 </main>
@@ -357,23 +356,23 @@ footer .brand{color:#fff}
     li.append(dot, box);
     return li;
   };
-  feed.replaceChildren(...[2, 1, 0].map((i) => item(runs[i])));
+  feed.replaceChildren(item(runs[0]));
   if (still) return;
-  let next = 3, seen = true, busy = false;
+  let next = 1, seen = true;
   if ("IntersectionObserver" in window) new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(feed);
   setInterval(() => {
-    // pause off screen, in a hidden tab, and while someone is reading a card
-    if (!seen || busy || document.hidden || feed.matches(":hover, :focus-within")) return;
-    busy = true;
+    // one card at a time; pause off screen, in a hidden tab, and while someone is reading it
+    if (!seen || document.hidden || feed.matches(":hover, :focus-within")) return;
+    const old = feed.lastElementChild, li = item(runs[next++ % runs.length]);
+    li.className = "below";
+    feed.append(li);
     vault.classList.add("open"); // an attack arrives
-    setTimeout(() => {
-      vault.classList.remove("open"); // and the bolt slides shut
-      const li = item(runs[next++ % runs.length]); li.className = "new";
-      feed.prepend(li);
-      while (feed.children.length > 3) feed.lastElementChild.remove();
-      busy = false;
-    }, 420);
-  }, 2400);
+    void li.offsetHeight;
+    li.className = "";
+    old.className = "above";
+    setTimeout(() => vault.classList.remove("open"), 500); // and the bolt slides shut
+    setTimeout(() => { while (feed.children.length > 1) feed.firstElementChild.remove(); }, 900);
+  }, 4200);
 })();
 </script>
 </body>

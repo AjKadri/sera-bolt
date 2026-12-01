@@ -1,0 +1,26 @@
+{
+  "name": "sera-bolt",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Sera Bolt: a drop-in post-quantum guard for QoreChain contracts.",
+  "scripts": {
+    "accounts": "tsx scripts/accounts.ts",
+    "balances": "tsx --env-file=.env scripts/balances.ts",
+    "build": "forge build",
+    "spike": "forge build && tsx --env-file=.env scripts/spike.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cosmjs/stargate": "^0.39.0",
+    "@qorechain/evm": "^0.14.0",
+    "@qorechain/sdk": "^0.14.0",
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

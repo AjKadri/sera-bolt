@@ -1,0 +1,22 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.mnemonic
+*mnemonic*
+*.key
+*.pem
+*.keystore
+*recovery-code*
+keys/
+secrets/
+
+# Handoff notes
+HANDOFF.md
+
+# Build output
+node_modules/
+out/
+cache/
+broadcast/
+.DS_Store

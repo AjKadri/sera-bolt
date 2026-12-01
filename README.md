@@ -73,6 +73,38 @@ their own account.
 
 Addresses, windows and all hashes: [evidence/a2.json](evidence/a2.json).
 
+## Three retrofits
+
+| Contract | Diff | On testnet |
+|---|---|---|
+| Official workshop `QDayVault` | [diff](docs/diffs/retrofit-1-qday-vault.diff) | the attack matrix above |
+| Official workshop cross-VM checkout | [diff](docs/diffs/retrofit-2-cross-vm-checkout.diff) | `0x032ed1f1ec46a3544ab68ea4ece8e4c6eb2683ab` |
+| [PQ Passport](https://github.com/Klowor2002/pq-passport) registry | [diff](docs/diffs/retrofit-3-pq-passport.diff) | `0xf9516b2466818f62f79e21208e525ead75cdfed2` |
+
+PQ Passport is an **adoption example**: its classical assessor role is that
+project's design, not a bug.
+
+| Case | Result | Tx hash |
+|---|---|---|
+| Checkout: owner's signed order | succeeds, one Native receipt written | `0xe9f2dc4a46523fb559f47f9b29965cfbece9eeb5b3664a8a29f00c0b942deaa8` |
+| Checkout: a stranger's ML-DSA key | `PQBadSignature` | `0x5054f404ad88030c457edf2d9170abf38e9a446f3b0d3291fc60b6451836495a` |
+| Checkout: owner's ECDSA key only | `PQBadSignature` | `0x8371a20f42c18ce10b57f4052fac58b9ba03a471057f3bea390af99e3796777a` |
+| Checkout: signed order that fails after the bridge call | `EvmSideFailed`, no receipt, nonce kept | `0x61371144420a594d8e1f6eeb24a89ce270610ebeb36de4ad3af9e8e700fab158` |
+| Checkout: replay | `PQReplay` | `0x163301bef32d011000a00e388ca19bfe217f339e6d3d6341aaed22dc5cc3c90b` |
+| Passport: assessor's signed attestation | succeeds | `0x0ea0716439177ce176f9e0b5526af3184b6b0370d59f67e00f165af92ec855a0` |
+| Passport: a stranger's ML-DSA key | `PQBadSignature` | `0x5faf20b9f5e8fb75d3359c874bfa8f43418f2d52942946701233548eb2d21525` |
+| Passport: assessor's ECDSA key only | `PQBadSignature` | `0xfab785069a2a5c58bca4fbed630e0b215fb8e9cce306a7d8b2a884f63caa7104` |
+| Passport: owner's ECDSA key only | `PQBadSignature` | `0x9f5a9f1f04fa975ebf5a8ea652299d59addc8c28e284bde46aed20ae3480cdd5` |
+| Passport: replay | `PQReplay` | `0x4f23ced007b5a11019a59866eb15231b0030206652ffd16be0e627d864b2aeb5` |
+
+These calls went through windows whose `allowed_targets` is exactly the three
+retrofitted contracts. Refused calls are mined with receipt status 0x0. Data:
+[evidence/a5.json](evidence/a5.json).
+
+**Stack depth.** The three extra arguments can push a busy function over
+Solidity's limit ("stack too deep"). The checkout needed its body moved into an
+internal function; no compiler setting changed.
+
 ## What QoreChain already does
 
 QoreChain has strong chain-level defences, and Sera Bolt does not replace them:
@@ -199,7 +231,7 @@ Needs Node.js 20+ and Foundry.
 ```sh
 git submodule update --init
 npm install
-forge test                  # 50 tests
+forge test                  # 60 tests
 npm run test:without-guard  # the same attacks with the guard removed must fail
 ```
 
@@ -214,6 +246,7 @@ two precompiles are stood in by mocks, because Foundry's EVM does not have them
 | [AttackMatrix](test/AttackMatrix.t.sol) | each attack refused; each fails with the `onlyPQ` line removed |
 | [QDayVault](test/QDayVault.t.sol) | a stolen ECDSA key drains the ECDSA vault, not the guarded one |
 | [Pitfalls](test/Pitfalls.t.sol) | hand-written guards with one mistake each, and the attack that gets through |
+| [CrossVmCheckout](test/CrossVmCheckout.t.sol), [PQPassport](test/PQPassport.t.sol) | retrofits 2 and 3, including the guard around a bridge call |
 | [AuditFindings](test/AuditFindings.t.sol) | the integrator traps raised by the AI audit |
 | [Kit](test/Kit.t.sol) | the mocks answer like the testnet precompiles |
 
@@ -261,6 +294,9 @@ npm run spike
   [Rivet](https://github.com/Megacollins/rivet) (MIT). No code was copied.
 - `contracts/examples/qday-vault/original/` is an unmodified copy of the
   workshop `QDayVault`; `CallerKeyVault` is our deliberately flawed variant of it.
+- Retrofit 2 starts from the workshop `CrossVmCheckout` (MIT header); retrofit 3
+  from `PQAttestation` in [Klowor2002/pq-passport](https://github.com/Klowor2002/pq-passport)
+  (MIT, its licence is kept beside the copy).
 
 ## Licence
 

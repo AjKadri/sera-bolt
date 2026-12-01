@@ -19,6 +19,9 @@ stolen key, no window of the owner's.
 
 [The guarded version](contracts/examples/caller-key-vault/CallerKeyVaultGuarded.sol)
 takes the key from the chain's registry ([diff](docs/diffs/caller-key-vault.diff)).
+It still has the public-key argument **only so that identical bytes can be sent to
+both vaults. The argument is ignored** and never read; a real retrofit would
+remove it.
 
 | On testnet, 1 Dec 2026 | Result | Tx hash |
 |---|---|---|

@@ -4,7 +4,7 @@ Each item below says whether it has been reported.
 
 ## 1. `eth_call` with any state override switches off the QoreChain precompiles
 
-**Status:** Not reported.
+**Status:** Reported: https://github.com/qorechain/qorechain-core/issues/14
 
 **Found:** 1 Dec 2026, `qorechain-diana` testnet, `https://evm-testnet.qore.host`,
 around block 11,057,039. `web3_clientVersion` answers `Version dev ()`.

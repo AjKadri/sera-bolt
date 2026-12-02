@@ -6,7 +6,7 @@ A drop-in guard for QoreChain contracts. Inherit `OnlyPQ`, add `onlyPQ(...)`, an
 a function runs only with an ML-DSA-87 signature from the key its signer
 registered and proved on chain.
 
-**Live: [serabolt.ajkadri.dev](https://serabolt.ajkadri.dev)** · **[Attack it yourself](https://serabolt.ajkadri.dev/demo)** · testnet only (`qorechain-diana`) · no wallet needed
+**Live: [serabolt.ajkadri.dev](https://serabolt.ajkadri.dev)** · **[Attack it yourself](https://serabolt.ajkadri.dev/demo)** · **[Demo video](https://youtu.be/yuXS2HS-A_g)** · testnet only (`qorechain-diana`) · no wallet needed
 
 ## Category requirements
 

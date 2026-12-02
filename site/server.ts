@@ -202,6 +202,15 @@ setInterval(() => {
 
 // ---- http ----
 // The only files served besides the API.
+// Icons and the link-preview image: static, binary, cached.
+const ASSETS: Record<string, [file: string, type: string]> = {
+  "/favicon.svg": ["public/icons/favicon.svg", "image/svg+xml"],
+  "/favicon.ico": ["public/icons/favicon.ico", "image/x-icon"],
+  "/favicon-32.png": ["public/icons/favicon-32.png", "image/png"],
+  "/apple-touch-icon.png": ["public/icons/apple-touch-icon.png", "image/png"],
+  "/og.png": ["public/icons/og.png", "image/png"],
+};
+
 const PAGES: Record<string, [file: string, type: string]> = {
   "/": ["public/index.html", "text/html"],
   "/demo": ["public/demo.html", "text/html"],
@@ -216,7 +225,7 @@ function reply(res: ServerResponse, status: number, body: unknown, type = "appli
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
     "content-security-policy":
-      "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src data:; frame-ancestors 'none'",
+      "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'",
   });
   res.end(typeof body === "string" ? body : JSON.stringify(body));
 }
@@ -241,6 +250,10 @@ createServer(async (req, res) => {
   try {
     const page = req.method === "GET" ? PAGES[path!] : undefined;
     if (page) return reply(res, 200, readFileSync(join(HERE, page[0]), "utf8"), page[1]);
+    if (req.method === "GET" && ASSETS[path]) {
+      res.writeHead(200, { "content-type": ASSETS[path][1], "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" });
+      return res.end(readFileSync(join(HERE, ASSETS[path][0])));
+    }
     if (req.method === "GET" && path === "/font.woff2") {
       res.writeHead(200, { "content-type": "font/woff2", "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" });
       return res.end(readFileSync(join(HERE, "public/display.woff2")));

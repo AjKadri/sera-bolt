@@ -28,8 +28,6 @@ Foundry needs a remapping so `sera-pq/` resolves to `node_modules`:
 remappings = ["sera-pq/=node_modules/sera-pq/"]
 ```
 
-Hardhat resolves it as it is.
-
 ## Use
 
 ```solidity
@@ -60,7 +58,6 @@ ML-DSA-87. Three rules the library cannot enforce:
 
 ## More
 
-Tests, three retrofitted contracts, the attack matrix and an attack-it-yourself page:
-https://github.com/AjKadri/sera-bolt
-
-Licence: Apache-2.0.
+Tests, three retrofitted contracts and the attack matrix: https://github.com/AjKadri/sera-bolt
+Live demo (no wallet): https://serabolt.ajkadri.dev/demo
+License: Apache-2.0.

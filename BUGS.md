@@ -18,16 +18,28 @@ sets the balance of an unrelated address, calls to `pqcKeyStatus` (`0x…0a02`) 
 override they return their normal output. The standard `sha256` precompile
 (`0x02`) is not affected.
 
-```sh
+```bash
 RPC=https://evm-testnet.qore.host
-DATA=$(cast calldata "pqcKeyStatus(address)" 0x1111111111111111111111111111111111111111)
-CALL="{\"to\":\"0x0000000000000000000000000000000000000a02\",\"data\":\"$DATA\"}"
-# 160 bytes: (false, 0, 0x, false)
-cast rpc --rpc-url $RPC eth_call "$CALL" latest
-# 0x
-cast rpc --rpc-url $RPC eth_call "$CALL" latest \
-  '{"0x000000000000000000000000000000000000dEaD":{"balance":"0x1"}}'
+KEYSTATUS=0x0000000000000000000000000000000000000a02
+ACCOUNT=0xda00615Ba720884d673C333300314d9B84692791   # has a registered ML-DSA-87 key
+OVERRIDE='{"0x000000000000000000000000000000000000dEaD":{"balance":"0x1"}}'   # unrelated account
+
+DATA=$(cast calldata "pqcKeyStatus(address)" $ACCOUNT)
+CALL="{\"to\":\"$KEYSTATUS\",\"data\":\"$DATA\"}"
+bytes() { tr -d '"' | awk '{print (length($0)-2)/2 " bytes"}'; }
+
+echo "pqcKeyStatus, no override:"
+cast rpc --rpc-url $RPC eth_call "$CALL" latest | bytes
+echo "pqcKeyStatus, unrelated balance override:"
+cast rpc --rpc-url $RPC eth_call "$CALL" latest "$OVERRIDE" | bytes
+
+echo "sha256 (0x02), no override, then with it:"
+SHA='{"to":"0x0000000000000000000000000000000000000002","data":"0x"}'
+cast rpc --rpc-url $RPC eth_call "$SHA" latest
+cast rpc --rpc-url $RPC eth_call "$SHA" latest "$OVERRIDE"
 ```
+
+Output on 2 Dec 2026: 2752 bytes, then 0 bytes, then the same sha256 hash twice.
 
 **Expected:** an override of an unrelated account does not change which
 precompiles are active.

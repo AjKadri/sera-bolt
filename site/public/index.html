@@ -274,7 +274,7 @@ footer .brand{color:#fff}
         <a class="figure reveal" style="--d:180ms" href="https://github.com/AjKadri/sera-bolt/actions" rel="noreferrer"><strong data-count="62">62</strong><span>tests, run on every push</span></a>
         <a class="figure reveal" style="--d:270ms" href="https://github.com/AjKadri/sera-bolt#gas" rel="noreferrer"><strong data-count="183" data-prefix="~" data-suffix="k">~183k</strong><span>extra gas per guarded call</span></a>
       </div>
-      <p class="audit reveal">QCAI audited (stage 2 pending).</p>
+      <p class="audit reveal">QCAI audited: 92 (stage 1), 85 (stage 2), all findings answered</p>
     </div>
   </section>
 
@@ -297,7 +297,7 @@ footer .brand{color:#fff}
         <div class="qa reveal" style="--d:60ms"><button type="button" aria-expanded="false" aria-controls="a1">Is it really one line?<i aria-hidden="true"></i></button><div class="ans" id="a1"><div><p>One inheritance plus one modifier. The function also gains <code>nonce</code>, <code>deadline</code> and <code>pqSig</code> arguments, and callers sign with ML-DSA-87. A busy function can hit "stack too deep" and need its body moved into a helper.</p></div></div></div>
         <div class="qa reveal" style="--d:120ms"><button type="button" aria-expanded="false" aria-controls="a2">What does it cost?<i aria-hidden="true"></i></button><div class="ans" id="a2"><div><p>About 183,000 extra gas per guarded call.</p></div></div></div>
         <div class="qa reveal" style="--d:180ms"><button type="button" aria-expanded="false" aria-controls="a3">What can it not do for me?<i aria-hidden="true"></i></button><div class="ans" id="a3"><div><p>It cannot tell where your <code>signer</code> address came from, or whether you hashed every argument that matters. <code>msg.sender</code> is not signed. A single signature cannot be cancelled before its deadline, short of using its nonce or rotating the key.</p></div></div></div>
-        <div class="qa reveal" style="--d:240ms"><button type="button" aria-expanded="false" aria-controls="a4">Has it been audited?<i aria-hidden="true"></i></button><div class="ans" id="a4"><div><p>By QCAI, an AI review: stage 1 is done and stage 2 is pending. It is not a formal audit.</p></div></div></div>
+        <div class="qa reveal" style="--d:240ms"><button type="button" aria-expanded="false" aria-controls="a4">Has it been audited?<i aria-hidden="true"></i></button><div class="ans" id="a4"><div><p>By QCAI, an AI review, in two stages: 92 (stage 1) and 85 (stage 2). Every finding is answered. It is not a formal audit.</p></div></div></div>
       </div>
     </div>
   </section>

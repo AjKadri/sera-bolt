@@ -32,3 +32,6 @@ audits/drafts/
 
 # Local process notes
 SERA_BOLT_BUILD_PLAN.md
+
+# Local agent rules
+AGENTS.md

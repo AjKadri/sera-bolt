@@ -2,14 +2,96 @@
 
 **Using post-quantum signatures isn't the same as being safe. Sera Bolt makes the safe way the default.**
 
-**Live: https://serabolt.ajkadri.dev** · **[Attack it yourself](https://serabolt.ajkadri.dev/demo)** (no wallet needed; testnet).
-
 A drop-in guard for QoreChain contracts. Inherit `OnlyPQ`, add `onlyPQ(...)`, and
 a function runs only with an ML-DSA-87 signature from the key its signer
 registered and proved on chain.
 
-**Testnet only** (`qorechain-diana`, EVM chain id 9800): the PQC precompiles are
-not active on mainnet.
+**Live: https://serabolt.ajkadri.dev** · **[Attack it yourself](https://serabolt.ajkadri.dev/demo)** · testnet only (`qorechain-diana`) · no wallet needed
+
+## Category requirements
+
+| Requirement | Evidence |
+|---|---|
+| **Scoped EVM window** | Contracts were deployed under an unscoped window, then guarded calls went through windows with `allowed_targets`. Exactly the three retrofits: relay window [`AA8AC884…`](https://explore.qore.network/tx/AA8AC884218338DF9BE40FDCBDA62E6AD009858F6A8E2F520569C8B3B39EF9B5?network=testnet), owner window [`B0819A96…`](https://explore.qore.network/tx/B0819A962C2DF8ECA9AD646105AB785887E4AFEE46398562C0E7AED1E8C853E8?network=testnet). The attack-matrix contracts: [`A662D794…`](https://explore.qore.network/tx/A662D794BF46CD9621D55FBE2C8C49152A8FAA76B2707A1F32D3983E4F622F92?network=testnet). Accounts: relay `qor147696fypqk655ghhupny8khczxpt8nkjslg8pq`, owner `qor1xs6fa37wdldnm6cj97k32lmjmttyr06s2uyt9u`, attacker `qor1mgqxzka8yzyy6eeuxvesqv2dnwzxjfu32l7jcz`. Read-backs in [evidence/a5.json](evidence/a5.json) |
+| **pqcVerify** (and `pqcKeyStatus`) | [PQPrecompiles.sol, `pqcVerify` call](contracts/PQPrecompiles.sol#L53) and [`pqcKeyStatus` call](contracts/PQPrecompiles.sol#L34), on every guarded call. Accepted: [`0xd45cf8c4…`](https://explore.qore.network/tx/0xd45cf8c4defc7c8cb96888e89aa6e6e7e46176d3a471a270ae9cc27e72bc1ded?network=testnet). Refused: [`0x99ac8545…`](https://explore.qore.network/tx/0x99ac85454eb5dfe4811241284cf5591efbca759199102f589a07de6d333d4132?network=testnet) |
+| **Two-stage QCAI audit** | [`audits/qcai-stage1.pdf`](audits/qcai-stage1.pdf) (92) · [`audits/qcai-stage2.pdf`](audits/qcai-stage2.pdf) (85) · responses: [stage 1](audits/findings-response.md), [stage 2](audits/findings-response-stage2.md). Every finding answered; none needed a contract change |
+| **Foundry tests** | 72 tests in [test/](test), including the [attack matrix](test/AttackMatrix.t.sol) and one suite per retrofit; [CI runs](https://github.com/AjKadri/sera-bolt/actions). With the guard removed, all 33 attack tests fail |
+
+## Check the claim in 2 minutes
+
+**Claim:** a contract that already uses post-quantum signatures can still be
+drained, and the same contract behind `OnlyPQ` refuses the same attacker.
+
+1. **Run the story.** Open [the demo](https://serabolt.ajkadri.dev/demo):
+   **Fill the vault**, **Drain the vault**, **Attack the guarded vault**, **Try
+   four tricks**. One vault is drained; the guarded ones refuse every attack,
+   each a mined transaction.
+2. **See a recorded drain.** The attacker's own key empties the naive vault:
+   [`0xe714446c…`](https://explore.qore.network/tx/0xe714446c33869af8de08fd2d8ea25bbd3739786906b49a7c74fcbcca211c4544?network=testnet) (1 → 0 QOR).
+3. **See the same call refused.** The identical calldata sent to the guarded vault:
+   [`0x22c4a50d…`](https://explore.qore.network/tx/0x22c4a50d2c19c3311f23b91d55e91559b428ca0dcf69c5040f83b8fa2d70eea9?network=testnet). Its receipt status is `0x0`:
+
+   ```sh
+   curl -s https://evm-testnet.qore.host -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x22c4a50d2c19c3311f23b91d55e91559b428ca0dcf69c5040f83b8fa2d70eea9"]}'
+   ```
+
+   Refused calls are mined and reverted (EVM receipt status 0x0). The explorer may still show 'success' for them; we've reported this (qorechain-explorer #1).
+4. **Run the tests.** Needs Node.js 20+ and Foundry:
+
+   ```sh
+   git clone --recurse-submodules https://github.com/AjKadri/sera-bolt && cd sera-bolt && npm install
+   forge test                  # 72 pass
+   npm run test:without-guard  # with the guard removed, all 33 attack tests fail
+   ```
+5. **Read the audit.** QCAI, two stages:
+   [stage 1](audits/qcai-stage1.pdf) (92) and [stage 2](audits/qcai-stage2.pdf) (85),
+   with a response to every finding: [stage 1](audits/findings-response.md),
+   [stage 2](audits/findings-response-stage2.md).
+
+## Use it
+
+```solidity
+contract Vault is OnlyPQ {
+    function withdraw(address payable to, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata pqSig)
+        external
+        onlyPQ(guardian, keccak256(abi.encode(to, amount)), nonce, deadline, pqSig)
+    {
+        _pay(to, amount);
+    }
+}
+```
+
+Retrofitting a function is one inheritance plus one modifier; the function gains
+`nonce`, `deadline` and `pqSig` arguments and callers sign with ML-DSA-87. Each
+guarded call costs about **183,000 gas** more than the same call unguarded
+([Gas](#gas)).
+
+The signer signs `pqDigest(signer, selector, argsHash, value, nonce, deadline)`.
+Three rules for integrators, which the library cannot enforce:
+
+- Take `signer` from contract state or `msg.sender`, never from a free argument.
+- Put every argument that matters into `argsHash`.
+- `msg.sender` is not signed: if the function pays or credits the caller, put the
+  intended address into `argsHash`.
+
+A signature stays usable until its deadline or until its nonce is used, so keep
+deadlines short.
+
+## What it handles
+
+| Pitfall | Refused with |
+|---|---|
+| Public key supplied by the caller (an attacker's own key verifies) | key is read from the registry; `PQBadSignature` |
+| No key registered, or revoked | `PQKeyNotRegistered` |
+| Key registered without proof of possession | `PQNoPossessionProof` |
+| Not ML-DSA-87 | `PQWrongAlgorithm` |
+| Inactive precompile (success with empty data) | `PQPrecompileInactive` |
+| Precompile call fails | `PQPrecompileFailed` |
+| Replay | `PQReplay` |
+| Other contract, chain, function, arguments or QOR value | `PQBadSignature` |
+| Old signature after the key is rotated | `PQBadSignature` |
+| Expired signature | `PQExpired` |
+| Empty message (rejected by `pqcVerify` before block 10,654,800, reported by [Rivet](https://github.com/Megacollins/rivet)) | never sent: always 32 bytes |
 
 ## One mistake is enough
 
@@ -55,7 +137,6 @@ mined transaction.
 ¹ A second copy of the same vault whose guardian is such an account
 (`0xda3b1942cd74869f63d275fa504c34a2928f78f9`, `0x1bb4098266eba0ef501aab13309c83b93f13ce2b`).
 
-Refused calls are mined and reverted (EVM receipt status 0x0). The explorer may still show 'success' for them; we've reported this (qorechain-explorer #1).
 
 Contracts were deployed under an unscoped window (contract creation needs one).
 Every call afterwards, attacker's and relay's, went through a window whose
@@ -103,10 +184,6 @@ These calls went through windows whose `allowed_targets` is exactly the three
 retrofitted contracts. Refused calls are mined with receipt status 0x0. Data:
 [evidence/a5.json](evidence/a5.json).
 
-**Stack depth.** The three extra arguments can push a busy function over
-Solidity's limit ("stack too deep"). The checkout needed its body moved into an
-internal function; no compiler setting changed.
-
 ## What QoreChain already does
 
 QoreChain has strong chain-level defences, and Sera Bolt does not replace them:
@@ -153,51 +230,6 @@ Data:
 The docs describe this rule in
 [EVM window reference](https://docs.qorechain.io/developer-guide/evm-window-reference#permits).
 
-## Use it
-
-```solidity
-contract Vault is OnlyPQ {
-    function withdraw(address payable to, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata pqSig)
-        external
-        onlyPQ(guardian, keccak256(abi.encode(to, amount)), nonce, deadline, pqSig)
-    {
-        _pay(to, amount);
-    }
-}
-```
-
-Retrofitting a function is one inheritance plus one modifier; the function gains
-`nonce`, `deadline` and `pqSig` arguments and callers sign with ML-DSA-87. Each
-guarded call costs about **183,000 gas** more than the same call unguarded
-([Gas](#gas)).
-
-The signer signs `pqDigest(signer, selector, argsHash, value, nonce, deadline)`.
-Three rules for integrators, which the library cannot enforce:
-
-- Take `signer` from contract state or `msg.sender`, never from a free argument.
-- Put every argument that matters into `argsHash`.
-- `msg.sender` is not signed: if the function pays or credits the caller, put the
-  intended address into `argsHash`.
-
-A signature stays usable until its deadline or until its nonce is used, so keep
-deadlines short.
-
-## What it handles
-
-| Pitfall | Refused with |
-|---|---|
-| Public key supplied by the caller (an attacker's own key verifies) | key is read from the registry; `PQBadSignature` |
-| No key registered, or revoked | `PQKeyNotRegistered` |
-| Key registered without proof of possession | `PQNoPossessionProof` |
-| Not ML-DSA-87 | `PQWrongAlgorithm` |
-| Inactive precompile (success with empty data) | `PQPrecompileInactive` |
-| Precompile call fails | `PQPrecompileFailed` |
-| Replay | `PQReplay` |
-| Other contract, chain, function, arguments or QOR value | `PQBadSignature` |
-| Old signature after the key is rotated | `PQBadSignature` |
-| Expired signature | `PQExpired` |
-| Empty message (rejected by `pqcVerify` before block 10,654,800, reported by [Rivet](https://github.com/Megacollins/rivet)) | never sent: always 32 bytes |
-
 ## Gas
 
 Measured on testnet with [GasBench](contracts/examples/bench/GasBench.sol): one
@@ -233,7 +265,7 @@ Needs Node.js 20+ and Foundry.
 ```sh
 git submodule update --init
 npm install
-forge test                  # 62 tests
+forge test                  # 72 tests
 npm run test:without-guard  # the same attacks with the guard removed must fail
 ```
 
@@ -250,6 +282,7 @@ two precompiles are stood in by mocks, because Foundry's EVM does not have them
 | [Pitfalls](test/Pitfalls.t.sol) | hand-written guards with one mistake each, and the attack that gets through |
 | [CrossVmCheckout](test/CrossVmCheckout.t.sol), [PQPassport](test/PQPassport.t.sol) | retrofits 2 and 3, including the guard around a bridge call |
 | [AuditFindings](test/AuditFindings.t.sol) | the integrator traps raised by the AI audit |
+| [Stage2Findings](test/Stage2Findings.t.sol) | the four findings in the second audit report, each answered by a test |
 | [Kit](test/Kit.t.sol) | the mocks answer like the testnet precompiles |
 
 `npm run a2` repeats the testnet run with the accounts in `.env`.
@@ -257,8 +290,8 @@ two precompiles are stood in by mocks, because Foundry's EVM does not have them
 ## The live page
 
 [serabolt.ajkadri.dev](https://serabolt.ajkadri.dev) explains the guard, and
-[/demo](https://serabolt.ajkadri.dev/demo) walks through them in five steps
-against the deployed contracts (a free-play view holds the details), as free simulations or as mined transactions, and shows
+[/demo](https://serabolt.ajkadri.dev/demo) runs the attacks against
+the deployed contracts, as free simulations or as mined transactions, and shows
 each receipt status read from the chain. The server ([site/](site)) holds only
 the attacker's testnet key; the refused calls are signed in advance, so the
 owner's keys are never on it. Sending is rate limited, with a kill switch. The
@@ -271,13 +304,28 @@ npm run site:dev        # needs the ATTACKER_* keys in .env
 npm run site:build      # one bundled file in site/dist
 ```
 
-## Limits
+## Limitations
 
-- Testnet only. The precompiles are not active on mainnet.
-- The guard assumes the signer's ML-DSA-87 key is registered with a proof of
-  possession, and that the contract picks the signer and hashes its arguments
-  correctly.
-- Not a formal audit.
+- **Testnet only.** The PQC precompiles are not active on mainnet.
+- **Assumes a registered, proven key.** The signer needs an ML-DSA-87 key
+  registered with a proof of possession.
+- **Integrator rules the library cannot enforce:** take `signer` from contract
+  state or `msg.sender`; put every argument that matters into `argsHash`;
+  `msg.sender` is not signed.
+- **Not "one line".** One inheritance plus one modifier; the function gains
+  `nonce`, `deadline` and `pqSig` arguments and callers sign with ML-DSA-87. A
+  busy function can hit "stack too deep" and need its body moved into an internal
+  function.
+- **Cost.** About 183,000 extra gas per guarded call.
+- **No single-signature cancel.** A signature stays usable until its deadline or
+  until its nonce is used; rotating the key also ends it.
+- **Tests use mocks** for the two precompiles (signatures are real). The mocks do
+  not model the chain's `ecrecover` window gate.
+- **The ECDSA demo row** requires a window the owner opened by hand.
+- **Not a formal audit.** QCAI is an AI review, and its scores vary between runs.
+  Known precompile pitfalls are covered as of 2 December 2026.
+- **The demo server** holds the attacker's testnet key. Sending is rate limited
+  and can be switched off; simulation and recorded transactions remain.
 
 ## A0 spike
 
@@ -303,6 +351,7 @@ npm run spike
 
 ## Credits
 
+- How AI was used to build this, including the mistakes: [AI_USAGE.md](AI_USAGE.md).
 - Scaffolded with [`create-qorechain-dapp`](https://github.com/qorechain/qorechain-sdk)
   (`evm-solidity` template, Apache-2.0).
 - The `QDayVault` examples are modelled on the workshop vault; key registration,

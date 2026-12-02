@@ -1,0 +1,15 @@
+{
+  "name": "sera-pq",
+  "version": "0.1.0",
+  "description": "OnlyPQ: a drop-in guard that lets a QoreChain contract function run only with an ML-DSA-87 signature from the signer's registered key.",
+  "license": "Apache-2.0",
+  "keywords": ["qorechain", "post-quantum", "ml-dsa", "solidity", "smart-contracts"],
+  "homepage": "https://github.com/AjKadri/sera-bolt#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/AjKadri/sera-bolt.git", "directory": "packages/sera-pq" },
+  "bugs": { "url": "https://github.com/AjKadri/sera-bolt/issues" },
+  "files": ["contracts", "README.md", "LICENSE"],
+  "scripts": {
+    "prepack": "node prepack.mjs"
+  },
+  "publishConfig": { "access": "public" }
+}

@@ -6,7 +6,7 @@ A drop-in guard for QoreChain contracts. Inherit `OnlyPQ`, add `onlyPQ(...)`, an
 a function runs only with an ML-DSA-87 signature from the key its signer
 registered and proved on chain.
 
-**Live: https://serabolt.ajkadri.dev** · **[Attack it yourself](https://serabolt.ajkadri.dev/demo)** · testnet only (`qorechain-diana`) · no wallet needed
+**Live: [serabolt.ajkadri.dev](https://serabolt.ajkadri.dev)** · **[Attack it yourself](https://serabolt.ajkadri.dev/demo)** · testnet only (`qorechain-diana`) · no wallet needed
 
 ## Category requirements
 
@@ -35,7 +35,7 @@ drained, and the same contract behind `OnlyPQ` refuses the same attacker.
    curl -s https://evm-testnet.qore.host -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x22c4a50d2c19c3311f23b91d55e91559b428ca0dcf69c5040f83b8fa2d70eea9"]}'
    ```
 
-   Refused calls are mined and reverted (EVM receipt status 0x0). The explorer may still show 'success' for them; we've reported this (qorechain-explorer #1).
+   Refused calls are mined and reverted (EVM receipt status 0x0). The explorer may still show 'success' for them; we've reported this ([qorechain-explorer #1](https://github.com/qorechain/qorechain-explorer/issues/1)).
 4. **Run the tests.** Needs Node.js 20+ and Foundry:
 
    ```sh
@@ -48,15 +48,52 @@ drained, and the same contract behind `OnlyPQ` refuses the same attacker.
    with a response to every finding: [stage 1](audits/findings-response.md),
    [stage 2](audits/findings-response-stage2.md).
 
+## Install
+
+With npm ([`sera-pq`](packages/sera-pq): the guard, the precompile library and the
+interface, nothing else):
+
+```sh
+npm install sera-pq
+```
+
+```solidity
+import {OnlyPQ} from "sera-pq/contracts/PQGuard.sol";
+```
+
+Foundry needs one remapping in `foundry.toml`: `remappings = ["sera-pq/=node_modules/sera-pq/"]`.
+
+Or with Foundry alone:
+
+```sh
+forge install AjKadri/sera-bolt
+```
+
+```solidity
+import {OnlyPQ} from "sera-bolt/PQGuard.sol";
+```
+
+with `remappings = ["sera-bolt/=lib/sera-bolt/contracts/"]` in `foundry.toml`. Both
+routes compile the complete example in [packages/sera-pq/README.md](packages/sera-pq/README.md#use)
+in a fresh Foundry project. The precompiles are active on the `qorechain-diana`
+testnet only.
+
 ## Use it
 
 ```solidity
+// SPDX-License-Identifier: Apache-2.0
+pragma solidity ^0.8.24;
+
+import {OnlyPQ} from "sera-pq/contracts/PQGuard.sol"; // or "sera-bolt/PQGuard.sol" with forge install
+
 contract Vault is OnlyPQ {
+    address public immutable guardian = msg.sender;
+
     function withdraw(address payable to, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata pqSig)
         external
         onlyPQ(guardian, keccak256(abi.encode(to, amount)), nonce, deadline, pqSig)
     {
-        _pay(to, amount);
+        // your withdrawal logic
     }
 }
 ```
@@ -117,10 +154,11 @@ Before `0x36f078a2874251af03c6dbb7e351f2aab4ee8468`, after `0xe0c5e09d0a32b02e20
 
 ## Attack matrix on testnet
 
-Against the official workshop `QDayVault` retrofitted with Sera Bolt
+Nine attacks, each a mined transaction that reverted. Eight run against the
+official workshop `QDayVault` retrofitted with Sera Bolt
 ([source](contracts/examples/qday-vault/QDayVaultPQ.sol),
-[diff](docs/diffs/retrofit-1-qday-vault.diff)), at `0xe3a872dd812eeb3890eb3e118636e2e165154591`. Every row is a
-mined transaction.
+[diff](docs/diffs/retrofit-1-qday-vault.diff)), at `0xe3a872dd812eeb3890eb3e118636e2e165154591`;
+the ninth runs against the guarded caller-key vault. The control row succeeds on purpose.
 
 | Attack | Refused with | Tx hash |
 |---|---|---|
@@ -132,10 +170,15 @@ mined transaction.
 | Owner's signature for another contract | `PQBadSignature` | `0x878d360b9550d532ac2d392c5f8504199ce9f1e6d3d0acb39ef626c2629db9c3` |
 | Owner's signature for another chain (9801) | `PQBadSignature` | `0xf0c839e6c79171d87d188205d24b7463e00115fe9f35c6c31c54247f2f116ae0` |
 | Replay of a withdrawal that succeeded | `PQReplay` | `0x4feed569483b51003d89ef980162a4db488dbec5d70df35695f604ebd46487a2` |
+| Attacker's own key, signed for the guarded caller-key vault ² | `PQBadSignature` | `0x389d99bfe506bde4da3a22aefeca84c0d990195eee190ae1f61ed0f705cd2b4d` |
 | *Control: the owner's signature, submitted by a relay* | *succeeds, 1 → 0.5 QOR* | `0xd45cf8c4defc7c8cb96888e89aa6e6e7e46176d3a471a270ae9cc27e72bc1ded` |
 
 ¹ A second copy of the same vault whose guardian is such an account
 (`0xda3b1942cd74869f63d275fa504c34a2928f78f9`, `0x1bb4098266eba0ef501aab13309c83b93f13ce2b`).
+
+² `CallerKeyVaultGuarded` at `0xe0c5e09d0a32b02e2060428c7e45503b5f6cc3aa`. The same
+call drains the naive vault at `0x36f078a2874251af03c6dbb7e351f2aab4ee8468`; see
+[One mistake is enough](#one-mistake-is-enough).
 
 
 Contracts were deployed under an unscoped window (contract creation needs one).

@@ -1,8 +1,10 @@
 # QoreChain bugs found while building Sera Bolt
 
-Nothing here has been posted or reported publicly.
+Each item below says whether it has been reported.
 
 ## 1. `eth_call` with any state override switches off the QoreChain precompiles
+
+**Status:** Not reported.
 
 **Found:** 1 Dec 2026, `qorechain-diana` testnet, `https://evm-testnet.qore.host`,
 around block 11,057,039. `web3_clientVersion` answers `Version dev ()`.
@@ -37,6 +39,19 @@ read "success, no data". Mined transactions are not affected as far as tested.
 
 **Not checked:** `pqcVerify` (`0x…0a01`) and the bridge (`0x…0901`) under an
 override, `eth_estimateGas`, and whether upstream cosmos/evm behaves the same.
+
+## 2. The testnet explorer shows a reverted EVM transaction as "success"
+
+**Status:** Reported: https://github.com/qorechain/qorechain-explorer/issues/1
+
+**Found:** 1 Dec 2026, `qorechain-diana` testnet.
+
+**Tx hash:** `0x485717e15ccb69cdb03d264774ad5db79459356c09c02484341a7f727fac83c7`
+(a refused call in the attack matrix, block 11,062,267). The chain's receipt has
+`status: 0x0`; the explorer page shows "Status: success".
+
+**Impact:** anyone checking a refused call on the explorer is told it worked. The
+README and the demo say so next to the transaction links.
 
 ## Checked and not a bug
 

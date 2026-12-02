@@ -35,3 +35,6 @@ SERA_BOLT_BUILD_PLAN.md
 
 # Local agent rules
 AGENTS.md
+
+# npm package: copied from contracts/ by prepack
+packages/sera-pq/contracts/

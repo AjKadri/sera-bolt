@@ -44,7 +44,7 @@
     "button": "Attack the guarded vault",
     "busy": "Attacking…",
     "result": "Blocked ✓",
-    "plain": "Refused: the guard takes Femi's key from the chain (pqcKeyStatus), not from the caller, and the attacker's signature doesn't match it. The vault still holds {balance} QOR.",
+    "plain": "Refused: the guard takes Femi's key from the chain (pqcKeyStatus), not from the caller, and the attacker's signature doesn't match it. The guarded vault still holds all {balance} QOR.",
     "recorded": "Refused: the attacker's signature doesn't match the key the chain has for Femi."
   },
   "s4": {
